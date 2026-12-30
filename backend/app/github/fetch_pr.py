@@ -5,13 +5,14 @@ import requests
 from app.core.config import GITHUB_TOKEN
 
 GITHUB_PR_URL_RE = re.compile(
-    r"^https://github\.com/(?P<owner>[^/]+)/(?P<repo>[^/]+)/pull/(?P<number>\d+)/?$"
+    r"^https://github\.com/(?P<owner>[a-zA-Z0-9-]+)/(?P<repo>[a-zA-Z0-9_.-]+)"
+    r"/pull/(?P<number>[1-9][0-9]*)(?:/files|/commits|/checks)?/?(?:[?#][^\s]*)?$"
 )
 
 
 def parse_pr_url(pr_url: str) -> dict:
     match = GITHUB_PR_URL_RE.match(pr_url.strip())
-    if not match:
+    if not match or match["repo"] in {".", ".."}:
         raise ValueError(
             "Invalid GitHub PR URL. Expected: "
             "https://github.com/{owner}/{repo}/pull/{number}"
@@ -33,7 +34,7 @@ def _validate_github_token() -> None:
 def fetch_pr_diff(pr_url: str, token: str | None = None) -> str:
     if not token:
         _validate_github_token()
-    
+
     active_token = token or GITHUB_TOKEN
     parsed = parse_pr_url(pr_url)
 

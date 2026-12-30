@@ -6,6 +6,7 @@ export default function ReviewSettings({ repoId }) {
   const [config, setConfig] = useState(null)
   const [draft, setDraft] = useState(null)
   const [busy, setBusy] = useState(false)
+  const dirty = draft && JSON.stringify(draft) !== JSON.stringify(config.preferences)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
@@ -33,7 +34,8 @@ export default function ReviewSettings({ repoId }) {
 
   function edit(changes) {
     setDraft({ ...draft, ...changes })
-    setMessage('Unsaved changes')
+    setError('')
+    setMessage('')
   }
 
   return (
@@ -48,18 +50,18 @@ export default function ReviewSettings({ repoId }) {
         <form onSubmit={event => { event.preventDefault(); request('PUT') }}>
           <label>
             Repository rules
-            <textarea value={draft.rules} disabled={busy} rows={4} maxLength={2000}
+            <textarea value={draft.rules} disabled={busy} rows={4} maxLength={2000} aria-describedby="rule-hint"
               placeholder="Require tests for new API endpoints."
               onChange={event => edit({ rules: event.target.value })} />
           </label>
-          <small>{draft.rules.length} / 2000 · Sent to each specialist. Keep secrets out of these rules.</small>
+          <small id="rule-hint">{draft.rules.length} / 2000 · Sent to each specialist. Keep secrets out of these rules.</small>
           <AgentModels config={config} models={draft.models} disabled={busy}
             onChange={models => edit({ models })} />
           <div className="row">
-            <button className="btn primary btn-small" disabled={busy}>Save settings</button>
+            <button className="btn primary btn-small" disabled={busy || !dirty}>Save settings</button>
             <button className="btn secondary btn-small" type="button" disabled={busy}
               onClick={() => request('DELETE')}>Reset defaults</button>
-            <span role="status">{message}</span>
+            <span role="status">{dirty ? 'Unsaved changes' : message}</span>
           </div>
         </form>
       )}

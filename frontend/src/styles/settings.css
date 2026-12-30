@@ -1,0 +1,10 @@
+.review-settings, .automation {
+  padding: 16px; border-radius: 12px; border: 1px solid var(--border-medium);
+  font-size: .94rem; color: var(--text-gray); overflow-wrap: anywhere;
+}
+:is(.review-settings, .automation) summary { color: var(--text-white); }
+:is(.review-settings, .automation) summary::marker { color: var(--lime); }
+:is(.review-settings, .automation)[open] summary { margin-bottom: 16px; }
+.review-settings form, .review-settings label { display: grid; gap: 10px; }
+.review-settings [role=status] { color: var(--text-muted); font-size: .86rem; }
+.review-settings textarea { min-height: 6rem; }

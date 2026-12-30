@@ -1,26 +1,10 @@
-def merge_issues(
+from app.models.issue import Issue
 
-    security,
 
-    quality,
-
-    performance,
-
-    testing,
-
-    architecture
-):
-
-    all_issues = []
-
-    all_issues.extend(security)
-
-    all_issues.extend(quality)
-
-    all_issues.extend(performance)
-
-    all_issues.extend(testing)
-
-    all_issues.extend(architecture)
-
-    return all_issues
+def merge_issues(security, quality, performance, testing, architecture) -> list[Issue]:
+    """Keep specialist order while ignoring exact repeats across scans."""
+    unique = {}
+    for group in (security, quality, performance, testing, architecture):
+        for issue in group:
+            unique.setdefault(issue.model_dump_json(), issue)
+    return list(unique.values())

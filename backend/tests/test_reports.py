@@ -16,3 +16,11 @@ class TestReports(unittest.TestCase):
         report = build_structured_review("Review", issues, build_folder_tree(issues))
         self.assertIn("problem", report["folder_view"])
         self.assertIn("a.py", report["folder_view"])
+
+    def test_exact_duplicates_do_not_inflate_counts(self):
+        from app.services.issue_service import merge_issues
+
+        first = finding()
+        second = finding(code_snippet="other location")
+        issues = merge_issues([], [first, finding(), second], [], [], [])
+        self.assertEqual(issues, [first, second])

@@ -17,7 +17,7 @@ const REVIEW_STEPS = [
   { id: 'github_post', label: 'Posting comments to GitHub' }
 ]
 
-export default function ReviewDashboard({ repo, prNumber, reviewData, publish = false, onReset }) {
+export default function ReviewDashboard({ repo, prNumber, reviewData, publish = false, incremental = false, onReset }) {
   const [selectedFileIndex, setSelectedFileIndex] = useState(0)
   const [askInput, setAskInput] = useState('')
   const [askExpanded, setAskExpanded] = useState(false)
@@ -72,7 +72,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
 
     const prUrl = `https://github.com/${repo}/pull/${prNumber}`
     const eventSource = new EventSource(
-      `${API_BASE}/review/stream?pr_url=${encodeURIComponent(prUrl)}&post_to_github=${publish}`,
+      `${API_BASE}/review/stream?pr_url=${encodeURIComponent(prUrl)}&post_to_github=${publish}&incremental=${incremental}`,
       { withCredentials: true }
     )
 
@@ -143,14 +143,14 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
     return () => {
       eventSource.close()
     }
-  }, [repo, prNumber, reviewData, publish])
+  }, [repo, prNumber, reviewData, publish, incremental])
 
   // Extract file list from currentReviewData
   const [filters, setFilters] = useState({ query: '', severity: '' })
   const allFiles = currentReviewData?.files_with_issues || []
   const files = filterFindings(allFiles, filters.query, filters.severity)
   const failedAgents = currentReviewData?.failed_agents || []
-  const incomplete = failedAgents.length > 0
+  const incomplete = failedAgents.length > 0 || currentReviewData?.truncated
   const labels = fileLabels(files)
   const activeFile = files[selectedFileIndex] || null
 
@@ -386,7 +386,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
                   <div className="active-review-header">
                     <div>
                       <h3>Active Review Progress</h3>
-                      <p className="muted-text" style={{ marginTop: '4px' }}>Running test suites & static analysis for {repo}</p>
+                      <p className="muted-text" style={{ marginTop: '4px' }}>Analyzing changes in {repo}</p>
                     </div>
                     <div className="progress-bar-container">
                       <div className="progress-bar-fill" style={{ width: `${(completedSteps / steps.length) * 100}%` }}></div>
@@ -499,7 +499,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
               <div>
                 <div className="review-tag">{repo}</div>
                 <p className="review-meta">
-                  Reviewed branch merges • Found <span className="mono bold">{totalIssues}</span> issues across <span className="mono bold">{currentReviewData?.stats?.files_affected || allFiles.length}</span> file(s).
+                  {currentReviewData?.baseline_sha ? 'New changes' : 'PR review'} • Found <span className="mono bold">{totalIssues}</span> issues across <span className="mono bold">{currentReviewData?.stats?.files_affected || allFiles.length}</span> file(s).
                 </p>
               </div>
               <div className="review-statuses">
@@ -508,7 +508,18 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
             </div>
 
             {currentReviewData?.history_error && <p role="alert">History could not be saved. Export this report before closing.</p>}
-            {incomplete && (
+            {currentReviewData?.head_sha && (
+              <p className="review-meta">
+                {currentReviewData.baseline_sha
+                  ? 'Changes only · ' + currentReviewData.baseline_sha.slice(0, 8) + ' → '
+                  : 'Full PR · '}
+                {currentReviewData.head_sha.slice(0, 8)}
+              </p>
+            )}
+            {currentReviewData?.truncated && (
+              <p className="error-banner" role="alert">The diff exceeded the model input limit. Only part was reviewed. Nothing was submitted.</p>
+            )}
+            {failedAgents.length > 0 && (
               <div role="alert" className="error-banner">
                 Failed checks: {failedAgents.join(', ')}. No review was submitted to GitHub.
               </div>
@@ -655,7 +666,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
           {/* Insights Panel (Clay/Beige background) */}
           <aside className="insights-column">
             {/* Score Ring Widget */}
-            {!incomplete && <div className="score-widget">
+            {!incomplete && !currentReviewData?.baseline_sha && <div className="score-widget">
               <div className="score-ring">
                 <svg viewBox="0 0 128 128">
                   <circle className="ring-bg" cx="64" cy="64" r={radius} />

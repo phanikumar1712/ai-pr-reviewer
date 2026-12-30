@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { parseReviewInput } from '../reviewInput.mjs'
 
-export default function ReviewForm({ initialValue, onStart, onCancel }) {
+export default function ReviewForm({ signedIn, initialValue, onStart, onCancel }) {
   const dialog = useRef(null)
   const [input, setInput] = useState(initialValue)
   const [publish, setPublish] = useState(false)
+  const [incremental, setIncremental] = useState(false)
   const [invalid, setInvalid] = useState(false)
 
   useEffect(() => {
@@ -17,7 +18,7 @@ export default function ReviewForm({ initialValue, onStart, onCancel }) {
     event.preventDefault()
     const target = parseReviewInput(input)
     if (!target) return setInvalid(true)
-    onStart({ ...target, publish })
+    onStart({ ...target, publish, incremental })
   }
 
   return (
@@ -31,8 +32,18 @@ export default function ReviewForm({ initialValue, onStart, onCancel }) {
             onChange={event => { setInput(event.target.value); setInvalid(false) }} />
         </label>
         {invalid && <p role="alert">Enter a GitHub pull request URL or a repository and positive PR number.</p>}
+        {signedIn && (
+          <label>
+            <input type="checkbox" checked={incremental} onChange={event => {
+              setIncremental(event.target.checked)
+              setPublish(false)
+            }} />
+            {' '}Review changes since my last complete review
+          </label>
+        )}
+        {incremental && <p>Preview only. Without a comparable revision, the full PR will be reviewed.</p>}
         <label>
-          <input type="checkbox" checked={publish} onChange={event => setPublish(event.target.checked)} />
+          <input type="checkbox" disabled={incremental} checked={publish} onChange={event => setPublish(event.target.checked)} />
           {' '}Submit the review to GitHub
         </label>
         <p>{publish ? 'The review can approve or request changes. Signed-in submissions include matched inline comments.' : 'Preview only. Nothing will be posted to GitHub.'}</p>

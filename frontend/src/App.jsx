@@ -34,6 +34,7 @@ export default function App() {
         repo={activeReview.repo}
         prNumber={activeReview.prNumber}
         publish={activeReview.publish}
+        incremental={activeReview.incremental}
         reviewData={activeReview.data}
         onReset={() => setActiveReview(null)}
       />
@@ -44,7 +45,7 @@ export default function App() {
     <div className="app-root">
       <Header />
       {reviewInput !== null && (
-        <ReviewForm initialValue={reviewInput} onCancel={() => setReviewInput(null)}
+        <ReviewForm signedIn={Boolean(user)} initialValue={reviewInput} onCancel={() => setReviewInput(null)}
           onStart={target => { setReviewInput(null); setActiveReview(target) }} />
       )}
       <main className="page-shell">

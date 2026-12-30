@@ -1,3 +1,4 @@
+import ReviewHistory from './components/ReviewHistory'
 import React, { useEffect, useState } from 'react'
 import Header from './components/Header'
 import ReviewForm from './components/ReviewForm'
@@ -33,6 +34,7 @@ export default function App() {
         repo={activeReview.repo}
         prNumber={activeReview.prNumber}
         publish={activeReview.publish}
+        reviewData={activeReview.data}
         onReset={() => setActiveReview(null)}
       />
     )
@@ -109,6 +111,7 @@ export default function App() {
               <RepoConnect refreshKey={repoRefreshKey} onConnected={() => setRepoRefreshKey((k) => k + 1)} />
               <h3 className="repo-section-subtitle">Connected repositories</h3>
               <RepoList onDisconnected={() => setRepoRefreshKey(k => k + 1)} refreshKey={repoRefreshKey} onReviewStart={handleReviewStart} />
+              <ReviewHistory onOpen={setActiveReview} />
             </div>
           ) : (
             <div className="repo-split-container">

@@ -502,10 +502,11 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
                 </p>
               </div>
               <div className="review-statuses">
-                <span className={incomplete ? 'status-chip' : 'status-chip success'}>{incomplete ? 'Partial review' : publish ? 'Review complete' : 'Preview only'}</span>
+                <span className={incomplete ? 'status-chip' : 'status-chip success'}>{incomplete ? 'Partial review' : currentReviewData?.submitted ? 'Submitted' : 'Preview only'}</span>
               </div>
             </div>
 
+            {currentReviewData?.history_error && <p role="alert">History could not be saved. Export this report before closing.</p>}
             {incomplete && (
               <div role="alert" className="error-banner">
                 Failed checks: {failedAgents.join(', ')}. No review was submitted to GitHub.

@@ -1,3 +1,4 @@
+import ReviewSettings from './ReviewSettings'
 import ReviewAutomation from './ReviewAutomation'
 import React, { useEffect, useState } from 'react'
 import { api } from '../api'
@@ -92,6 +93,7 @@ export default function RepoList({ refreshKey, onReviewStart, onDisconnected }) 
               <div className="repo-card-pulls">
                 <h4 className="pr-list-title">Pull requests</h4>
                 <PullRequestList repo={repo} onReviewStart={onReviewStart} />
+                <ReviewSettings repoId={repo.id} />
                 <ReviewAutomation repoId={repo.id} />
               </div>
             )}

@@ -23,3 +23,26 @@ class TestRepositoryRoutes(unittest.IsolatedAsyncioTestCase):
             with self.subTest(raw=raw), self.assertRaises(HTTPException) as error:
                 await routes.connect_repo(routes.ConnectRepoRequest(url=raw), self.user)
             self.assertEqual(error.exception.status_code, 422)
+
+    @patch.object(routes, "fetch_repo")
+    async def test_connect_uses_canonical_name_and_handles_duplicates(self, fetch):
+        fetch.return_value = dict(full_name="Team/Project", owner={"login": "Team"},
+                                  name="Project", private=False, html_url="https://github.com/Team/Project")
+        body = routes.ConnectRepoRequest(url="https://github.com/team/project.git")
+        with patch.object(routes, "run_repo_sync"):
+            await routes.connect_repo(body, self.user)
+        fetch.assert_awaited_once_with("fixture", "team/project")
+        for name in ("TEAM/project", "Team/alias"):
+            with self.assertRaises(HTTPException) as error:
+                await routes.connect_repo(routes.ConnectRepoRequest(full_name=name), self.user)
+            self.assertEqual(error.exception.status_code, 409)
+        self.assertEqual(Repository.select().count(), 1)
+        self.assertEqual(SyncJob.select().count(), 1)
+
+    @patch.object(routes, "fetch_repo")
+    async def test_queue_failure_rolls_back_connection(self, fetch):
+        fetch.return_value = dict(full_name="a/b", owner={"login": "a"}, name="b",
+                                  private=False, html_url="https://github.com/a/b")
+        with patch.object(SyncJob, "create", side_effect=RuntimeError), self.assertRaises(RuntimeError):
+            await routes.connect_repo(routes.ConnectRepoRequest(full_name="a/b"), self.user)
+        self.assertFalse(Repository.select().exists())

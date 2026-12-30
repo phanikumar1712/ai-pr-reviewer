@@ -5,6 +5,7 @@ import re
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
+from peewee import IntegrityError, fn
 
 from app.core.logging import logger
 from app.db.models import Repository, SyncJob, User
@@ -85,7 +86,7 @@ async def connect_repo(body: ConnectRepoRequest, user: User = Depends(get_curren
     full_name = f"{match.group('owner')}/{match.group('name')}"
 
     existing = Repository.get_or_none(
-        (Repository.user == user) & (Repository.full_name == full_name)
+        (Repository.user == user) & (fn.LOWER(Repository.full_name) == full_name.lower())
     )
     if existing:
         raise HTTPException(status_code=409, detail=f"{full_name} is already connected")
@@ -99,20 +100,27 @@ async def connect_repo(body: ConnectRepoRequest, user: User = Depends(get_curren
             raise HTTPException(status_code=404, detail=f"Repository {full_name} not found or you don't have access")
         raise HTTPException(status_code=502, detail=f"GitHub API error: {exc.response.status_code}")
 
-    repo = Repository.create(
-        user=user,
-        full_name=data["full_name"],
-        owner=data["owner"]["login"],
-        name=data["name"],
-        private=data["private"],
-        default_branch=data.get("default_branch", "main"),
-        html_url=data["html_url"],
-        description=data.get("description"),
-        language=data.get("language"),
-        stars=data.get("stargazers_count", 0),
-        sync_status="pending",
-    )
-    job = SyncJob.create(repository=repo, status="queued", progress="Queued")
+    try:
+        with Repository._meta.database.atomic():
+            repo = Repository.create(
+                user=user,
+                full_name=data["full_name"],
+                owner=data["owner"]["login"],
+                name=data["name"],
+                private=data["private"],
+                default_branch=data.get("default_branch", "main"),
+                html_url=data["html_url"],
+                description=data.get("description"),
+                language=data.get("language"),
+                stars=data.get("stargazers_count", 0),
+                sync_status="pending",
+            )
+            job = SyncJob.create(repository=repo, status="queued", progress="Queued")
+    except IntegrityError:
+        # Concurrent requests may both pass the local check before GitHub responds.
+        if Repository.get_or_none(user=user, full_name=data["full_name"]):
+            raise HTTPException(status_code=409, detail="Repository already connected")
+        raise
 
     # Fire-and-forget background sync; the request returns immediately
     asyncio.create_task(run_repo_sync(repo.id, job.id))

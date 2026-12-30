@@ -6,6 +6,7 @@ from app.models.issue import Issue
 
 
 class IssueDetail(BaseModel):
+    line: int | None = None
     severity: str
     category: str
     problem: str

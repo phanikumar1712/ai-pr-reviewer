@@ -4,11 +4,12 @@ import { steps } from '../reviewProgress.mjs'
 
 const icons = { done: Check, pending: Circle, failed: CircleAlert, active: Loader }
 
-export default function ReviewProgress({ status, error, unchanged, onReset }) {
+export default function ReviewProgress({ repo, prNumber, status, error, unchanged, onReset }) {
   const visible = Object.keys(steps).filter(name => status[name])
   const finished = visible.filter(name => ['done', 'failed'].includes(status[name])).length
   return (
     <section className="progress-panel panel">
+      <p className="eyebrow">{repo} #{prNumber}</p>
       {error || unchanged ? (
         <div role={error ? 'alert' : 'status'}>
           <h2>{error ? 'Review interrupted' : 'Already reviewed'}</h2>

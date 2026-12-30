@@ -1,4 +1,5 @@
 .progress-panel { width: min(92%, 620px); display: grid; gap: 20px; margin: 5vh auto; }
+.progress-panel .eyebrow { overflow-wrap: anywhere; display: block; text-transform: none; }
 .progress-panel progress { width: 100%; accent-color: var(--lime); height: 8px; }
 .progress-panel ol { list-style: none; padding: 0; margin: 0; }
 .progress-panel li { display: flex; align-items: center; gap: 12px; padding-block: 12px; border-bottom: 1px solid var(--border-light); }

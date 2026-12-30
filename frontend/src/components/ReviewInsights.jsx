@@ -20,7 +20,7 @@ export default function ReviewInsights({ report, incomplete }) {
         )}
         <dl>
           <div><dt>High / critical</dt><dd>{criticalCount}</dd></div>
-          <div><dt>Medium</dt><dd>{warningCount}</dd></div>
+          <div><dt>Medium / warning</dt><dd>{warningCount}</dd></div>
           <div><dt>Low / info</dt><dd>{hintCount}</dd></div>
         </dl>
       </section>

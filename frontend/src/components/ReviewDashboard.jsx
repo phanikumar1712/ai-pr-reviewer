@@ -47,7 +47,7 @@ export default function ReviewDashboard({ onReset, ...target }) {
       </header>
       <main className="container dashboard">
         {!report ? (
-          <ReviewProgress status={status} error={error} unchanged={unchanged} onReset={onReset} />
+          <ReviewProgress repo={repo} prNumber={prNumber} status={status} error={error} unchanged={unchanged} onReset={onReset} />
         ) : (
           <>
             <ReviewOverview repo={repo} prNumber={prNumber} report={report} incomplete={incomplete} />

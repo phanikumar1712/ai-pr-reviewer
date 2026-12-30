@@ -2623,3 +2623,17 @@ button {
   color: var(--text-white);
   pointer-events: none;
 }
+
+.finding-filters {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+.finding-filters input { flex: 1 1 12rem; min-width: 0; }
+.finding-filters input, .finding-filters select {
+  padding: .65rem;
+  border-radius: 8px;
+  color: var(--text-white);
+  background: var(--bg-input);
+  border: 1px solid var(--border-medium);
+}

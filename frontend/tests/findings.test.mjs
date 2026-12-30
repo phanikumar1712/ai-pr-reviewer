@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { filterFindings } from '../src/findings.mjs'
+
+const files = [{ path: 'src/App.js', issue_count: 2, issues: [
+  { category: 'Quality', severity: 'low', problem: 'Spacing', recommendation: 'Format' },
+  { category: 'Security', severity: 'HIGH', problem: 'Missing check', recommendation: 'Validate' },
+] }]
+
+test('combines text and severity filters without changing the exported report', () => {
+  const result = filterFindings(files, ' APP.js ', 'LOW')
+  assert.equal(result[0].issue_count, 1)
+  assert.equal(result[0].issues[0].problem, 'Spacing')
+  assert.equal(files[0].issues.length, 2)
+  assert.deepEqual(filterFindings(files, 'validate', 'LOW'), [])
+})
+
+test('searches category, problem and recommendation', () => {
+  for (const query of ['security', 'CHECK', 'validate']) {
+    assert.equal(filterFindings(files, query, '')[0].issue_count, 1)
+  }
+})

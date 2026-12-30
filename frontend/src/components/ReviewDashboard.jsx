@@ -1,3 +1,5 @@
+import FindingFilters from './FindingFilters'
+import { filterFindings } from '../findings.mjs'
 import { scoreReview } from '../reviewScore.mjs'
 import ReportDownload from './ReportDownload'
 import React, { useState, useEffect, useRef } from 'react'
@@ -143,7 +145,9 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
   }, [repo, prNumber, reviewData, publish])
 
   // Extract file list from currentReviewData
-  const files = currentReviewData?.files_with_issues || []
+  const [filters, setFilters] = useState({ query: '', severity: '' })
+  const allFiles = currentReviewData?.files_with_issues || []
+  const files = filterFindings(allFiles, filters.query, filters.severity)
   const failedAgents = currentReviewData?.failed_agents || []
   const incomplete = failedAgents.length > 0
   const activeFile = files[selectedFileIndex] || null
@@ -493,7 +497,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
               <div>
                 <div className="review-tag">{repo}</div>
                 <p className="review-meta">
-                  Reviewed branch merges • Found <span className="mono bold">{totalIssues}</span> issues across <span className="mono bold">{currentReviewData?.stats?.files_affected || files.length}</span> file(s).
+                  Reviewed branch merges • Found <span className="mono bold">{totalIssues}</span> issues across <span className="mono bold">{currentReviewData?.stats?.files_affected || allFiles.length}</span> file(s).
                 </p>
               </div>
               <div className="review-statuses">
@@ -524,7 +528,15 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
             {/* File List tabs (Sage Green pastel background) */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ fontFamily: 'var(--font-headings)', fontSize: '1.2rem', fontWeight: 600 }}>Files with Issues</div>
-              {files.length === 0 ? (
+              {allFiles.length > 0 && (
+                <FindingFilters files={allFiles} filters={filters} onChange={next => {
+                  setFilters(next)
+                  setSelectedFileIndex(0)
+                }} />
+              )}
+              {allFiles.length > 0 && files.length === 0 ? (
+                <p role="status">No findings match these filters.</p>
+              ) : files.length === 0 ? (
                 <div className="file-header" style={{ backgroundColor: 'var(--bg-card-clay)' }}>
                   <div className="file-path">
                     <span className="material-symbols-outlined">check_circle</span>

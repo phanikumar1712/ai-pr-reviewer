@@ -5,7 +5,7 @@ from sse_starlette.sse import EventSourceResponse
 
 from app.core.logging import logger
 from app.db.models import User
-from app.models.request_models import ReviewRequest
+from app.models.request_models import PullRequestUrl, ReviewRequest
 from app.models.response_models import ReviewResponse
 from app.services.auth_service import get_optional_user
 from app.services.crypto_service import decrypt_token
@@ -30,7 +30,7 @@ async def review_pr(
         token = None
         if user and user.access_token_encrypted:
             token = decrypt_token(user.access_token_encrypted)
-        return await run_pr_review(data.pr_url, token=token)
+        return await run_pr_review(data.pr_url, post_to_github=data.post_to_github, token=token)
     except Exception as e:
         logger.exception("PR review failed")
         raise HTTPException(status_code=500, detail=str(e)) from e
@@ -38,7 +38,8 @@ async def review_pr(
 
 @router.get("/review/stream")
 async def review_pr_stream(
-    pr_url: str,
+    pr_url: PullRequestUrl,
+    post_to_github: bool = True,
     user: User | None = Depends(get_optional_user),
 ):
     token = None
@@ -47,7 +48,7 @@ async def review_pr_stream(
 
     async def event_generator():
         try:
-            async for event in stream_pr_review(pr_url, token=token):
+            async for event in stream_pr_review(pr_url, post_to_github=post_to_github, token=token):
                 yield event
         except Exception as e:
             logger.exception("PR review stream failed")

@@ -3,6 +3,7 @@ import asyncio
 from app.services.review_context import ReviewContext, finalize
 from app.core.logging import logger
 from app.github.fetch_pr import fetch_pr_diff, parse_pr_url
+from app.github.revisions import read_head
 from app.github.review_pr import create_pr_review
 from app.graph.workflow import graph
 from app.models.response_models import ReviewResponse
@@ -10,6 +11,19 @@ from app.services.diff_parser_service import parse_diff_files
 from app.services.review_message_service import generate_review_message
 from app.utils.helpers import default_pr_state
 from app.visualizer.review_output import build_structured_review
+
+
+async def load_diff(pr_url, token, context):
+    if not context:
+        return await asyncio.to_thread(fetch_pr_diff, pr_url, token=token)
+    head = await asyncio.to_thread(read_head, pr_url, token)
+    if context.head_sha and context.head_sha != head:
+        raise ValueError("This revision has been superseded")
+    context.head_sha = head
+    diff = await asyncio.to_thread(fetch_pr_diff, pr_url, token=token)
+    if head != await asyncio.to_thread(read_head, pr_url, token):
+        raise ValueError("PR changed during download. Start a new review.")
+    return diff
 
 
 async def run_pr_review(
@@ -20,7 +34,7 @@ async def run_pr_review(
 ) -> ReviewResponse:
     logger.info("Starting PR review for %s", pr_url)
 
-    diff = await asyncio.to_thread(fetch_pr_diff, pr_url, token=token)
+    diff = await load_diff(pr_url, token, context)
     parsed_files = parse_diff_files(diff)
     initial_state = default_pr_state(pr_url, diff, parsed_files)
 
@@ -88,7 +102,7 @@ async def stream_pr_review(
     # Step 1: Fetch Diff
     yield {"event": "step", "data": "fetch_diff_start"}
     try:
-        diff = await asyncio.to_thread(fetch_pr_diff, pr_url, token=token)
+        diff = await load_diff(pr_url, token, context)
         parsed_files = parse_diff_files(diff)
         initial_state = default_pr_state(pr_url, diff, parsed_files)
         yield {"event": "step", "data": "fetch_diff_done"}

@@ -42,7 +42,7 @@ export default function ReviewHistory({ onOpen }) {
   }
 
   return (
-    <section aria-label="Review history">
+    <section id="history" aria-label="Review history">
       <div className="row">
         <h3>Review history</h3>
         <button className="btn secondary btn-small" disabled={busy} onClick={() => refresh(n => n + 1)}>Refresh history</button>

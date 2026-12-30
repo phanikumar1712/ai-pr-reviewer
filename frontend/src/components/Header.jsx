@@ -1,38 +1,28 @@
 import React from 'react'
+import { ArrowUpRight } from 'lucide-react'
 import LoginButton from './LoginButton'
 import { useAuth } from '../context/AuthContext'
 
-export default function Header(){
+export const projectUrl = 'https://github.com/phanikumar1712/ai-pr-reviewer'
+
+export function Brand() {
+  return <span className="brand"><img src="/mark.svg" alt="" width="34" height="34" />AI PR Reviewer</span>
+}
+
+export default function Header() {
   const { user } = useAuth()
   return (
     <header className="site-header">
-      <div className="brand-row">
-        <div className="brand-mark" style={{ gap: '0px' }}>
-          <div>
-            <div className="brand-name" style={{ fontSize: '1.4rem', fontWeight: 800 }}>AI PR Reviewer</div>
-            <div className="brand-subtitle">Ship smarter, review faster.</div>
-          </div>
-        </div>
-
-        <nav className="nav">
-          <a href="#connect-repos" onClick={(e) => {
-            e.preventDefault()
-            document.getElementById('connect-repos')?.scrollIntoView({ behavior: 'smooth' })
-          }}>Repositories</a>
-          {!user && (
-            <a href="#features" onClick={(e) => {
-              e.preventDefault()
-              document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })
-            }}>Features</a>
-          )}
-          <a href="#contact" onClick={(e) => {
-            e.preventDefault()
-            document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
-          }}>Contact</a>
+      <a href="#main" className="skip-link">Skip to content</a>
+      <div className="container bar">
+        <a href="#main"><Brand /></a>
+        <nav aria-label="Main">
+          <a href="#connect-repos">Repositories</a>
+          {user ? <a href="#history">History</a> : <a href="#features">Features</a>}
+          <a href={projectUrl + '/blob/main/docs/reviews.md'} target="_blank" rel="noreferrer">Docs <ArrowUpRight /></a>
         </nav>
+        <LoginButton />
       </div>
-
-      <LoginButton />
     </header>
   )
 }

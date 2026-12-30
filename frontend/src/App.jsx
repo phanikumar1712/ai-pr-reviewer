@@ -48,7 +48,7 @@ export default function App() {
         <ReviewForm signedIn={Boolean(user)} initialValue={reviewInput} onCancel={() => setReviewInput(null)}
           onStart={target => { setReviewInput(null); setActiveReview(target) }} />
       )}
-      <main className="page-shell">
+      <main id="main" className="page-shell">
         <section className="hero-section">
           <div className="hero-copy">
             <div className="hero-badge">AI-Powered Review Engine</div>

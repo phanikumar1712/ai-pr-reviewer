@@ -722,6 +722,9 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
 
             {/* Executive Summary */}
             <div className="summary-card">
+              {currentReviewData?.summary_fallback && (
+                <p role="status">The summary model was unavailable. Showing the finding count instead.</p>
+              )}
               <h4>
                 <span className="material-symbols-outlined summary-icon">summarize</span>
                 Executive Summary

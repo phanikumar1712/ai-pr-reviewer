@@ -33,3 +33,4 @@ class PRState(TypedDict):
     failed_agents: List[str]
 
     final_summary: str
+    summary_fallback: bool

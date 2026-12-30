@@ -62,7 +62,10 @@ async def run_pr_review(
         folder_tree=result["folder_tree"],
     )
 
-    report = ReviewResponse(**structured, failed_agents=failed_agents)
+    report = ReviewResponse(
+        **structured, failed_agents=failed_agents,
+        summary_fallback=result.get("summary_fallback", False),
+    )
     annotate(report, diff)
     if (post_to_github and not failed_agents and len(diff) <= MAX_DIFF_LENGTH
             and not (context and context.incremental)):
@@ -209,7 +212,10 @@ async def stream_pr_review(
         folder_tree=state["folder_tree"],
     )
 
-    report = ReviewResponse(**structured, failed_agents=failed_agents)
+    report = ReviewResponse(
+        **structured, failed_agents=failed_agents,
+        summary_fallback=state.get("summary_fallback", False),
+    )
     annotate(report, diff)
     if (post_to_github and not failed_agents and len(diff) <= MAX_DIFF_LENGTH
             and not (context and context.incremental)):

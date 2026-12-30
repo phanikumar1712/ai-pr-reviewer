@@ -52,3 +52,4 @@ class ReviewResponse(BaseModel):
     risk: RiskAssessment | None = None
     custom_rules: bool = False
     model_overrides: dict[str, str] = Field(default_factory=dict)
+    summary_fallback: bool = False

@@ -20,6 +20,7 @@ async def summary_agent(state):
         for issue in all_issues[:20]
     )
 
+    fallback = False
     try:
         summary = await generate_summary_text(
             issue_count=len(all_issues),
@@ -28,6 +29,7 @@ async def summary_agent(state):
             preferences=state.get("preferences"),
         )
     except Exception:
+        fallback = True
         summary = (
             f"AI PR Review Completed\n\nTotal Issues Found: {len(all_issues)}"
         )
@@ -36,4 +38,5 @@ async def summary_agent(state):
         "all_issues": all_issues,
         "folder_tree": folder_tree,
         "final_summary": summary,
+        "summary_fallback": fallback,
     }

@@ -138,3 +138,11 @@ class TestReviewLifecycle(unittest.TestCase):
         self.client.delete(path)
         self.assertEqual(self.client.post("/review", json=payload).status_code, 200)
         self.post.assert_not_called()
+
+    @patch("app.agents.summary_agent.generate_summary_text", side_effect=RuntimeError("offline"))
+    def test_summary_fallback_keeps_rated_findings(self, summary):
+        result = self.client.post("/review", json={**self.payload, "post_to_github": False})
+        body = result.json()
+        self.assertTrue(body["summary_fallback"])
+        self.assertEqual(body["risk"]["level"], "high")
+        self.assertEqual(body["stats"]["total_issues"], 1)

@@ -58,7 +58,7 @@ def build_folder_view(tree: dict, prefix: str = "") -> str:
         branch = "└── " if is_last else "├── "
         lines.append(f"{prefix}{branch}{name}")
 
-        if isinstance(value, dict) and value and "problem" not in value:
+        if isinstance(value, dict) and value:
             extension = "    " if is_last else "│   "
             lines.append(build_folder_view(value, prefix + extension))
         elif isinstance(value, list):

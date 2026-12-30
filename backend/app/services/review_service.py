@@ -60,7 +60,6 @@ async def stream_pr_review(
     token: str | None = None,
 ):
     import asyncio
-    import json
     import os
     from app.agents.security_agent import security_agent
     from app.agents.quality_agent import quality_agent
@@ -192,21 +191,5 @@ async def stream_pr_review(
 
     structured["github_error"] = github_error
 
-    # Convert Pydantic models in structured for JSON serialization
-    serializable_structured = {
-        "summary": structured["summary"],
-        "stats": structured["stats"],
-        "files_with_issues": structured["files_with_issues"],
-        "folder_tree": structured["folder_tree"],
-        "folder_view": structured["folder_view"],
-        "issues": [
-            i.model_dump() if hasattr(i, "model_dump") else i.dict() if hasattr(i, "dict") else i
-            for i in structured["issues"]
-        ],
-        "failed_agents": failed_agents,
-        "github_error": structured["github_error"],
-    }
-
-    # Yield complete event with JSON body
-    yield {"event": "complete", "data": json.dumps(serializable_structured)}
-
+    report = ReviewResponse(**structured, failed_agents=failed_agents)
+    yield {"event": "complete", "data": report.model_dump_json()}

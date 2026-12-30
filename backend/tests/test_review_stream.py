@@ -92,3 +92,10 @@ class TestReviewStream(unittest.IsolatedAsyncioTestCase):
         report = json.loads(events[-1]["data"])
         self.assertEqual(report["summary"], "Reviewed")
         self.assertEqual(report["github_error"], "Write access denied")
+
+    async def test_stream_serializes_the_same_schema_as_post(self):
+        from app.models.response_models import ReviewResponse
+
+        events = [event async for event in stream_pr_review(self.pr_url, post_to_github=False)]
+        body = json.loads(events[-1]["data"])
+        self.assertEqual(ReviewResponse.model_validate(body).model_dump(mode="json"), body)

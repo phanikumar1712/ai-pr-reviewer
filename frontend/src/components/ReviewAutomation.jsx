@@ -9,6 +9,7 @@ export default function ReviewAutomation({ repoId }) {
   const path = '/repos/' + repoId + '/automation'
 
   async function update(method, signal) {
+    if (method === 'GET' && !signal && config?.secret && !window.confirm('Refresh and hide this one-time secret?')) return
     setRevealed(false)
     setBusy(true)
     setError('')
@@ -29,7 +30,9 @@ export default function ReviewAutomation({ repoId }) {
   }, [path])
 
   return (
-    <details className="automation">
+    <details className="automation" onToggle={event => {
+      if (!event.currentTarget.open) setRevealed(false)
+    }}>
       <summary>Automatic reviews {config && (config.enabled ? '· Enabled' : '· Off')}</summary>
       <p>New and updated non-draft PRs send code to the configured AI provider. Reports appear in your history. Nothing is posted to GitHub.</p>
       {error && <p role="alert">{error}</p>}
@@ -44,7 +47,7 @@ export default function ReviewAutomation({ repoId }) {
                 <input type={revealed ? 'text' : 'password'} autoComplete="off" readOnly
                   value={config.secret} onFocus={e => e.target.select()} />
               </label>
-              <button className="btn secondary btn-small" onClick={() => setRevealed(!revealed)}>
+              <button className="btn secondary btn-small" aria-pressed={revealed} onClick={() => setRevealed(!revealed)}>
                 {revealed ? 'Hide secret' : 'Reveal secret to copy'}
               </button>
             </div>

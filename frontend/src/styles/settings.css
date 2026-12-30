@@ -15,3 +15,6 @@
 }
 .model-choices legend { padding-inline: 6px; font-weight: 600; }
 .model-choices select { text-overflow: ellipsis; }
+.automation p, .automation input { margin-block: 12px; }
+.automation code { display: block; padding: 10px; background: var(--bg-input); color: var(--lime); border-radius: 8px; }
+.automation .row { margin-top: 14px; }

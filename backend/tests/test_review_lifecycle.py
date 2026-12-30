@@ -101,3 +101,19 @@ class TestReviewLifecycle(unittest.TestCase):
         self.model.reset_mock()
         self.client.post("/review", json=payload)
         self.assertFalse(any(rule in call.args[0] for call in self.model.await_args_list))
+
+    @patch("app.core.config.REVIEW_MODELS", ("fixture/security", "fixture/summary"))
+    def test_model_selection_is_local_to_the_connected_repo(self):
+        repo = Repository.create(user=User.get(), full_name="team/demo", name="demo",
+                                 owner="team", html_url="url")
+        models = {"security": "fixture/security", "summary": "fixture/summary"}
+        saved = self.client.put(f"/repos/{repo.id}/settings", json={"models": models})
+        self.assertEqual(saved.status_code, 200)
+        result = self.client.post("/review", json={**self.payload, "post_to_github": False})
+        self.assertEqual(result.status_code, 200)
+        choices = [call.kwargs.get("model") for call in self.model.await_args_list]
+        self.assertCountEqual(choices, [*models.values(), None, None, None, None])
+        self.model.reset_mock()
+        other = {"pr_url": "https://github.com/team/other/pull/7", "post_to_github": False}
+        self.client.post("/review", json=other)
+        self.assertTrue(all("model" not in call.kwargs for call in self.model.await_args_list))

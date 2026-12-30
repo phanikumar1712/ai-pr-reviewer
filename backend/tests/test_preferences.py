@@ -50,3 +50,10 @@ class TestPreferences(unittest.TestCase):
         for fields in ({"models": {"missing": "model"}}, {"rules": "a" * 2001}, {"typo": 1}):
             with self.assertRaises(ValidationError):
                 Preferences(**fields)
+
+    def test_removed_model_is_no_longer_forwarded(self):
+        with patch("app.core.config.REVIEW_MODELS", ("fixture/removed",)):
+            prefs = Preferences(models={"quality": "fixture/removed"}, rules="Keep this")
+            update_settings(self.repo.id, prefs, self.user)
+        with patch("app.core.config.REVIEW_MODELS", ()):
+            self.assertEqual(settings_for_pr(self.user.id, self.url), Preferences(rules="Keep this"))

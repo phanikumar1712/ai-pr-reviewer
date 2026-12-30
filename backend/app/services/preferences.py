@@ -10,7 +10,10 @@ def load_settings(repo_id):
     row = ReviewSettings.get_or_none(repository=repo_id)
     if row is None:
         return Preferences()
-    return Preferences.model_validate_json(decrypt_token(row.encrypted_settings))
+    prefs = Preferences.model_validate_json(decrypt_token(row.encrypted_settings))
+    allowed = available_models()
+    prefs.models = {agent: model for agent, model in prefs.models.items() if model in allowed}
+    return prefs
 
 
 def save_settings(repo_id, prefs):

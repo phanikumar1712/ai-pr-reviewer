@@ -25,6 +25,7 @@ async def summary_agent(state):
             issue_count=len(all_issues),
             categories=categories,
             issues_text=issues_text,
+            preferences=state.get("preferences"),
         )
     except Exception:
         summary = (

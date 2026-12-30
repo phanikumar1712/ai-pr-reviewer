@@ -5,6 +5,12 @@ from app.utils.openrouter_client import llm
 from app.utils.parser import parse_llm_json_array
 
 
+async def invoke_agent(agent, prompt, preferences):
+    # Override only this call. Shared clients may serve several repositories at once.
+    model = (preferences or {}).get("models", {}).get(agent)
+    return await llm.ainvoke(prompt, **({"model": model} if model else {}))
+
+
 async def review_diff(prompt_name: str, diff: str, preferences: dict | None = None) -> list[Issue]:
     preferences = preferences or {}
     template = load_prompt(prompt_name)
@@ -15,7 +21,7 @@ async def review_diff(prompt_name: str, diff: str, preferences: dict | None = No
             "Repository conventions:\n{rules}\n\n" + template
         )
     prompt = template.format(diff=truncate_diff(diff), rules=preferences.get("rules", ""))
-    response = await llm.ainvoke(prompt)
+    response = await invoke_agent(prompt_name, prompt, preferences)
 
     try:
         items = parse_llm_json_array(response.content)
@@ -33,6 +39,7 @@ async def generate_summary_text(
     issue_count: int,
     categories: list[str],
     issues_text: str,
+    preferences: dict | None = None,
 ) -> str:
     template = load_prompt("summary")
     prompt = template.format(
@@ -40,7 +47,7 @@ async def generate_summary_text(
         categories=", ".join(categories) or "none",
         issues_text=issues_text or "No issues found.",
     )
-    response = await llm.ainvoke(prompt)
+    response = await invoke_agent("summary", prompt, preferences)
     return str(response.content).strip()
 
 

@@ -11,20 +11,36 @@ export default function RepoConnect({ onConnected }) {
   const [connecting, setConnecting] = useState(null)
   const [error, setError] = useState('')
 
-  const loadRepos = async (p = page, s = search) => {
+  const [query, setQuery] = useState('')
+  const [hasNext, setHasNext] = useState(false)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const { signal } = controller
     setLoading(true)
     setError('')
-    try {
-      const data = await api(`/repos/available?page=${p}&search=${encodeURIComponent(s)}`)
-      setRepos(data.repos)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
-    }
-  }
+    const params = new URLSearchParams({ page, search: query })
+    api('/repos/available?' + params, { signal })
+      .then(data => {
+        if (signal.aborted) return
+        setRepos(data.repos)
+        setHasNext(data.has_next)
+      })
+      .catch(err => {
+        if (signal.aborted) return
+        setRepos([])
+        setHasNext(false)
+        setError(err.message)
+      })
+      .finally(() => { if (!signal.aborted) setLoading(false) })
+    return () => controller.abort()
+  }, [page, query])
 
-  useEffect(() => { loadRepos(1, '') }, [])
+  function filterPage(event) {
+    event.preventDefault()
+    setPage(1)
+    setQuery(search.trim())
+  }
 
   const connect = async (payload) => {
     setError('')
@@ -59,15 +75,16 @@ export default function RepoConnect({ onConnected }) {
 
       {tab === 'list' && (
         <div className="repo-picker">
-          <div className="input-group">
+          <form className="input-group" onSubmit={filterPage}>
             <input
-              placeholder="Filter repositories…"
+              aria-label="Filter repositories on each page"
+              placeholder="Filter each page…"
+              maxLength={100}
               value={search}
               onChange={e => setSearch(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && loadRepos(1, search)}
             />
-            <button className="input-action" onClick={() => { setPage(1); loadRepos(1, search) }}>Search</button>
-          </div>
+            <button className="input-action" type="submit">Filter</button>
+          </form>
 
           {loading ? (
             <p className="muted-text">Loading repositories…</p>
@@ -94,16 +111,16 @@ export default function RepoConnect({ onConnected }) {
                   )}
                 </li>
               ))}
-              {repos.length === 0 && <p className="muted-text">No repositories found.</p>}
+              {!error && repos.length === 0 && <p className="muted-text">No matches on this page.</p>}
             </ul>
           )}
 
           <div className="row">
             <button className="btn toggle" disabled={page === 1 || loading}
-              onClick={() => { const p = page - 1; setPage(p); loadRepos(p, search) }}>← Prev</button>
+              onClick={() => setPage(page - 1)}>← Prev</button>
             <span className="muted-text">Page {page}</span>
-            <button className="btn toggle" disabled={loading || repos.length < 30}
-              onClick={() => { const p = page + 1; setPage(p); loadRepos(p, search) }}>Next →</button>
+            <button className="btn toggle" disabled={loading || !hasNext}
+              onClick={() => setPage(page + 1)}>Next →</button>
           </div>
         </div>
       )}

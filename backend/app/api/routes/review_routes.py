@@ -9,6 +9,7 @@ from app.models.request_models import PullRequestUrl, ReviewRequest
 from app.models.response_models import ReviewResponse
 from app.services.auth_service import get_optional_user
 from app.services.crypto_service import decrypt_token
+from app.services.review_context import ReviewContext
 from app.services.review_service import run_pr_review, stream_pr_review
 from app.services.llm_service import review_chat
 
@@ -30,7 +31,8 @@ async def review_pr(
         token = None
         if user and user.access_token_encrypted:
             token = decrypt_token(user.access_token_encrypted)
-        return await run_pr_review(data.pr_url, post_to_github=data.post_to_github, token=token)
+        options = {"context": ReviewContext(user.id)} if user else {}
+        return await run_pr_review(data.pr_url, post_to_github=data.post_to_github, token=token, **options)
     except Exception as e:
         logger.exception("PR review failed")
         raise HTTPException(status_code=500, detail=str(e)) from e
@@ -46,9 +48,11 @@ async def review_pr_stream(
     if user and user.access_token_encrypted:
         token = decrypt_token(user.access_token_encrypted)
 
+    options = {"context": ReviewContext(user.id)} if user else {}
+
     async def event_generator():
         try:
-            async for event in stream_pr_review(pr_url, post_to_github=post_to_github, token=token):
+            async for event in stream_pr_review(pr_url, post_to_github=post_to_github, token=token, **options):
                 yield event
         except Exception as e:
             logger.exception("PR review stream failed")

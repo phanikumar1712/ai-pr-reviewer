@@ -1,5 +1,6 @@
 import asyncio
 
+from app.services.review_context import ReviewContext, finalize
 from app.core.logging import logger
 from app.github.fetch_pr import fetch_pr_diff, parse_pr_url
 from app.github.review_pr import create_pr_review
@@ -15,6 +16,7 @@ async def run_pr_review(
     pr_url: str,
     post_to_github: bool = True,
     token: str | None = None,
+    context: ReviewContext | None = None,
 ) -> ReviewResponse:
     logger.info("Starting PR review for %s", pr_url)
 
@@ -54,13 +56,15 @@ async def run_pr_review(
             github_error = str(e)
 
     structured["github_error"] = github_error
-    return ReviewResponse(**structured, failed_agents=failed_agents)
+    report = ReviewResponse(**structured, failed_agents=failed_agents)
+    return finalize(report, context, pr_url, diff, post_to_github and not failed_agents and github_error is None)
 
 
 async def stream_pr_review(
     pr_url: str,
     post_to_github: bool = True,
     token: str | None = None,
+    context: ReviewContext | None = None,
 ):
     import os
     from app.agents.security_agent import security_agent
@@ -201,4 +205,5 @@ async def stream_pr_review(
     structured["github_error"] = github_error
 
     report = ReviewResponse(**structured, failed_agents=failed_agents)
+    finalize(report, context, pr_url, diff, post_to_github and not failed_agents and github_error is None)
     yield {"event": "complete", "data": report.model_dump_json()}

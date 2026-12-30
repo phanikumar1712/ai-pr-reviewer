@@ -21,8 +21,8 @@ at `http://127.0.0.1:8000`, see `src/api.js`).
 - **Repo discovery & connection** — `/repos/available` (paginated, searchable) and `POST /repos/connect` (`RepoConnect.jsx`)
 - **Connected repos** — `GET /repos` with sync-status polling while `pending`/`syncing` (`RepoList.jsx`)
 - **PR listing** — `GET /repos/{id}/pulls?state=open` (`PullRequestList.jsx`)
-- **Live review** — SSE `GET /review/stream?pr_url=...` consumed with the browser `EventSource` API; drives the step-tracker, then renders the report (`ReviewDashboard.jsx`)
-- **Follow-up Q&A** — `POST /review/chat` ("Ask Review Assistant", `ReviewDashboard.jsx`)
+- **Live review** — SSE `GET /review/stream?pr_url=...` consumed with the browser `EventSource` API; drives the step-tracker, then renders the report (`hooks/useReviewStream.js`, `ReviewDashboard.jsx`)
+- **Follow-up Q&A** — `POST /review/chat` (`ReviewChat.jsx`)
 
 ## Finding a pull request
 
@@ -38,9 +38,25 @@ Search the dashboard by file path, category, problem or recommendation. Combine 
 
 The dashboard hides the score for incomplete reports. **Export JSON** includes the repository, PR number and report. Treat exported files as source code because findings can include code snippets.
 
-## Tests
+## Frontend structure
 
-Run `npm test` in the frontend directory to check API handling, input validation, finding filters and score calculations with Node’s test runner.
+- `App.jsx` switches between the public landing page, signed-in repositories and a review.
+- `ReviewDashboard.jsx` composes progress, findings, insights and chat. `reviewProgress.mjs` maps stream events to visible status changes.
+- `styles.css` imports feature styles from `styles/`. Shared controls and colors live in `styles/base.css`. Fonts and icons ship with the build.
+- The landing page examples use local sample data. **Report an issue** opens the public GitHub issue tracker. Keep private code and credentials out of public issues.
+
+## Tests and formatting
+
+From `frontend/`, install packages with `npm ci`. Browser tests run against a separate Vite server on port 5198. They mock API requests and need no GitHub credentials or backend.
+
+```bash
+npm test
+npx playwright install chromium
+npm run test:browser
+npm run format:check
+```
+
+Run `npm run format` to apply the shared formatting rules. Browser tests cover desktop and mobile navigation, review consent, partial results, chat retries, pagination and repository settings.
 
 ## Build
 

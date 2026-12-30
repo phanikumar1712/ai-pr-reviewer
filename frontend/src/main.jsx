@@ -2,6 +2,7 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import { AuthProvider } from './context/AuthContext'
+import './styles/fonts.css'
 import './styles.css'
 
 // Session cookies live on 127.0.0.1 (the backend host GitHub redirects to).

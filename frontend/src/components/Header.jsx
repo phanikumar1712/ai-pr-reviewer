@@ -9,7 +9,7 @@ export default function Header(){
       <div className="brand-row">
         <div className="brand-mark" style={{ gap: '0px' }}>
           <div>
-            <div className="brand-name" style={{ fontSize: '1.4rem', fontWeight: 800 }}>CodeArmor</div>
+            <div className="brand-name" style={{ fontSize: '1.4rem', fontWeight: 800 }}>AI PR Reviewer</div>
             <div className="brand-subtitle">Ship smarter, review faster.</div>
           </div>
         </div>

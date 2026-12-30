@@ -239,7 +239,7 @@ export default function App() {
         </section>
       </main>
 
-      <footer className="footer">© {new Date().getFullYear()} CodeArmor</footer>
+      <footer className="footer">© {new Date().getFullYear()} AI PR Reviewer</footer>
     </div>
   )
 }

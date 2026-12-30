@@ -1,3 +1,4 @@
+import Pagination from './Pagination'
 import React, { useEffect, useState } from 'react'
 import { api } from '../api'
 
@@ -65,11 +66,7 @@ export default function ReviewHistory({ onOpen }) {
           </li>
         ))}
       </ul>
-      {data && (page > 1 || data.has_next) && <div className="row">
-        <button className="btn toggle" disabled={busy || page === 1} onClick={() => setPage(page - 1)}>Previous</button>
-        Page {page}
-        <button className="btn toggle" disabled={busy || !data.has_next} onClick={() => setPage(page + 1)}>Next</button>
-      </div>}
+      <Pagination label="History pages" page={page} hasNext={data?.has_next} disabled={busy} onPage={setPage} />
     </section>
   )
 }

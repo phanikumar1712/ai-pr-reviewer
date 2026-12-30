@@ -20,3 +20,5 @@
 .repo-card-meta { display: flex; gap: 16px; flex-wrap: wrap; }
 .repo-card-desc { color: var(--text-gray); overflow-wrap: anywhere; }
 .repo-card-pulls { border-block: 1px solid var(--border-medium); padding-block: 20px; }
+.pagination { justify-content: center; font-size: .84rem; color: var(--text-gray); }
+.pagination .btn { padding-inline: .6rem; }

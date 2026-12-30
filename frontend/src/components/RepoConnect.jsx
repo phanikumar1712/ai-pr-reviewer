@@ -1,3 +1,4 @@
+import Pagination from './Pagination'
 import React, { useEffect, useState } from 'react'
 import { api } from '../api'
 
@@ -122,13 +123,7 @@ export default function RepoConnect({ onConnected, refreshKey }) {
             </ul>
           )}
 
-          <div className="row">
-            <button className="btn toggle" disabled={page === 1 || loading}
-              onClick={() => setPage(page - 1)}>← Prev</button>
-            <span className="muted-text">Page {page}</span>
-            <button className="btn toggle" disabled={loading || !hasNext}
-              onClick={() => setPage(page + 1)}>Next →</button>
-          </div>
+          <Pagination label="Repository pages" page={page} hasNext={hasNext} disabled={loading} onPage={setPage} />
         </div>
       )}
 

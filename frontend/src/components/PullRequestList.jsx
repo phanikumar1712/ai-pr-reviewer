@@ -1,3 +1,4 @@
+import Pagination from './Pagination'
 import React, { useEffect, useState } from 'react'
 import { api } from '../api'
 
@@ -67,13 +68,7 @@ export default function PullRequestList({ repo, onReviewStart }) {
               </li>
             ))}
           </ul>
-          {(page > 1 || hasNext) && (
-            <nav className="row" aria-label="Pull request pages">
-              <button className="btn toggle" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
-              <span>Page {page}</span>
-              <button className="btn toggle" disabled={!hasNext} onClick={() => setPage(page + 1)}>Next</button>
-            </nav>
-          )}
+          <Pagination label="Pull request pages" page={page} hasNext={hasNext} disabled={false} onPage={setPage} />
         </>
       )}
     </>

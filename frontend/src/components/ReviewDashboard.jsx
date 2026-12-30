@@ -1,5 +1,5 @@
 import FindingFilters from './FindingFilters'
-import { filterFindings } from '../findings.mjs'
+import { fileLabels, filterFindings } from '../findings.mjs'
 import { scoreReview } from '../reviewScore.mjs'
 import ReportDownload from './ReportDownload'
 import React, { useState, useEffect, useRef } from 'react'
@@ -150,6 +150,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
   const files = filterFindings(allFiles, filters.query, filters.severity)
   const failedAgents = currentReviewData?.failed_agents || []
   const incomplete = failedAgents.length > 0
+  const labels = fileLabels(files)
   const activeFile = files[selectedFileIndex] || null
 
   // Calculate completed steps based on stepsStatus
@@ -548,12 +549,14 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
                   {files.map((file, idx) => (
                     <button
                       key={file.path}
+                      aria-pressed={idx === selectedFileIndex}
+                      title={file.path}
                       className={`btn toggle ${idx === selectedFileIndex ? 'active' : ''}`}
                       onClick={() => setSelectedFileIndex(idx)}
-                      style={{ fontSize: '0.85rem' }}
+                      style={{ fontSize: '0.85rem', overflowWrap: 'anywhere' }}
                     >
                       <span className="material-symbols-outlined" style={{ fontSize: '1.1rem', marginRight: 4 }}>description</span>
-                      {file.path.split('/').pop()} ({file.issue_count})
+                      {labels[idx]} ({file.issue_count})
                     </button>
                   ))}
                 </div>

@@ -11,3 +11,14 @@ export function filterFindings(files, query, severity) {
     return issues.length ? [{ ...file, issues, issue_count: issues.length }] : []
   })
 }
+
+export function fileLabels(files) {
+  const names = files.map(file => file.path.split('/').pop())
+  const seen = new Set()
+  const duplicates = new Set()
+  for (const name of names) {
+    if (seen.has(name)) duplicates.add(name)
+    seen.add(name)
+  }
+  return names.map((name, i) => duplicates.has(name) ? files[i].path : name)
+}

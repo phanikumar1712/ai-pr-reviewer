@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { filterFindings } from '../src/findings.mjs'
+import { fileLabels, filterFindings } from '../src/findings.mjs'
 
 const files = [{ path: 'src/App.js', issue_count: 2, issues: [
   { category: 'Quality', severity: 'low', problem: 'Spacing', recommendation: 'Format' },
@@ -19,4 +19,9 @@ test('searches category, problem and recommendation', () => {
   for (const query of ['security', 'CHECK', 'validate']) {
     assert.equal(filterFindings(files, query, '')[0].issue_count, 1)
   }
+})
+
+test('file tabs distinguish duplicate filenames while keeping unique names short', () => {
+  const paths = ['src/main.js', 'test/main.js', 'src/auth.js']
+  assert.deepEqual(fileLabels(paths.map(path => ({ path }))), ['src/main.js', 'test/main.js', 'auth.js'])
 })

@@ -8,6 +8,7 @@ from app.github.revisions import UnchangedRevision
 from app.db.models import User
 from app.models.request_models import PullRequestUrl, ReviewRequest
 from app.models.response_models import ReviewResponse
+from app.services.preferences import settings_for_pr
 from app.services.auth_service import get_optional_user
 from app.services.crypto_service import decrypt_token
 from app.services.review_context import ReviewContext
@@ -23,10 +24,13 @@ class ChatRequest(BaseModel):
     issues: List[Dict] = Field(default_factory=list)
 
 
-def review_options(user, incremental):
+def review_options(user, incremental, url):
     if incremental and not user:
         raise HTTPException(401, "Sign in to compare with review history")
-    return {"context": ReviewContext(user.id, incremental=incremental)} if user else {}
+    if not user:
+        return {}
+    prefs = settings_for_pr(user.id, url)
+    return {"context": ReviewContext(user.id, incremental=incremental, preferences=prefs)}
 
 
 @router.post("/review", response_model=ReviewResponse)
@@ -34,7 +38,7 @@ async def review_pr(
     data: ReviewRequest,
     user: User | None = Depends(get_optional_user),
 ):
-    options = review_options(user, data.incremental)
+    options = review_options(user, data.incremental, data.pr_url)
     try:
         token = None
         if user and user.access_token_encrypted:
@@ -58,7 +62,7 @@ async def review_pr_stream(
     if user and user.access_token_encrypted:
         token = decrypt_token(user.access_token_encrypted)
 
-    options = review_options(user, incremental)
+    options = review_options(user, incremental, pr_url)
 
     async def event_generator():
         try:

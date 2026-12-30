@@ -13,6 +13,7 @@ from app.core.logging import logger
 from app.db.models import HookRun, Repository, ReviewHook, User
 from app.services.auth_service import get_current_user
 from app.services.crypto_service import decrypt_token, encrypt_token
+from app.services.preferences import load_settings
 from app.services.review_context import ReviewContext
 from app.services.review_service import run_pr_review
 
@@ -69,7 +70,8 @@ async def run_preview(run_id, head, hook_secret):
         report = await run_pr_review(
             f"https://github.com/{repo.full_name}/pull/{run.number}",
             post_to_github=False, token=decrypt_token(repo.user.access_token_encrypted),
-            context=ReviewContext(repo.user_id, source="webhook", head_sha=head),
+            context=ReviewContext(repo.user_id, source="webhook", head_sha=head,
+                                  preferences=load_settings(repo.id)),
         )
         run.status = "partial" if report.failed_agents or report.truncated else "completed"
         if report.history_error:

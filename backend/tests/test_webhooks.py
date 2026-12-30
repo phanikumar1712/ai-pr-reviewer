@@ -9,14 +9,14 @@ from peewee import SqliteDatabase
 from starlette.requests import Request
 
 from app.api.routes import hook_routes as hooks
-from app.db.models import HookRun, Repository, ReviewHook, User
+from app.db.models import HookRun, Repository, ReviewHook, ReviewSettings, User
 from app.services.crypto_service import encrypt_token
 
 
 class TestHooks(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         db = SqliteDatabase(":memory:")
-        models = [User, Repository, ReviewHook, HookRun]
+        models = [User, Repository, ReviewHook, HookRun, ReviewSettings]
         self.enterContext(db.bind_ctx(models))
         db.create_tables(models)
         self.addCleanup(db.close)

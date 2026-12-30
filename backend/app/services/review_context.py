@@ -1,5 +1,6 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
+from app.models.preferences import Preferences
 from app.core.constants import MAX_DIFF_LENGTH
 from app.core.logging import logger
 from app.services.history import save_report
@@ -12,6 +13,8 @@ class ReviewContext:
     source: str = "manual"
     head_sha: str | None = None
     baseline_sha: str | None = None
+
+    preferences: Preferences = field(default_factory=Preferences)
 
     def record(self, url, report):
         report.head_sha = self.head_sha

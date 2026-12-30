@@ -12,6 +12,8 @@ class PRState(TypedDict):
 
     incremental: bool
 
+    preferences: dict
+
     parsed_files: list
 
     security_issues: List[Issue]

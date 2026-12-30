@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, patch
 from fastapi.testclient import TestClient
 from peewee import SqliteDatabase
 
-from app.db.models import SavedReview, User
+from app.db.models import SavedReview, User, Repository, ReviewSettings
 from app.main import app
 from app.services.auth_service import create_session_token
 from app.services.crypto_service import encrypt_token
@@ -29,8 +29,8 @@ class TestReviewLifecycle(unittest.TestCase):
     def setUp(self):
         folder = self.enterContext(tempfile.TemporaryDirectory())
         db = SqliteDatabase(str(Path(folder) / "reviews.db"))
-        self.enterContext(db.bind_ctx([User, SavedReview]))
-        db.create_tables([User, SavedReview])
+        self.enterContext(db.bind_ctx([User, SavedReview, Repository, ReviewSettings]))
+        db.create_tables([User, SavedReview, Repository, ReviewSettings])
         self.addCleanup(db.close)
         user = User.create(github_id=11, login="tester", access_token_encrypted=encrypt_token("fixture"))
         self.client = TestClient(app)

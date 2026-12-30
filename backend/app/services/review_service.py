@@ -36,6 +36,14 @@ async def load_diff(pr_url, token, context):
     return diff
 
 
+def review_state(url, diff, context):
+    state = default_pr_state(url, diff, parse_diff_files(diff))
+    state["incremental"] = bool(context and context.baseline_sha)
+    if context:
+        state["preferences"] = context.preferences.model_dump()
+    return state
+
+
 async def run_pr_review(
     pr_url: str,
     post_to_github: bool = True,
@@ -45,10 +53,7 @@ async def run_pr_review(
     logger.info("Starting PR review for %s", pr_url)
 
     diff = await load_diff(pr_url, token, context)
-    parsed_files = parse_diff_files(diff)
-    initial_state = default_pr_state(pr_url, diff, parsed_files)
-
-    initial_state["incremental"] = bool(context and context.baseline_sha)
+    initial_state = review_state(pr_url, diff, context)
     result = await graph.ainvoke(initial_state)
     failed_agents = result.get("failed_agents", [])
     structured = build_structured_review(
@@ -112,8 +117,7 @@ async def stream_pr_review(
     yield {"event": "step", "data": "fetch_diff_start"}
     try:
         diff = await load_diff(pr_url, token, context)
-        parsed_files = parse_diff_files(diff)
-        initial_state = default_pr_state(pr_url, diff, parsed_files)
+        initial_state = review_state(pr_url, diff, context)
         yield {"event": "step", "data": "fetch_diff_done"}
     except UnchangedRevision as exc:
         yield {"event": "unchanged", "data": str(exc)}

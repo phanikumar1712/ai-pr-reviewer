@@ -103,8 +103,7 @@ async def count_open_prs(token: str, full_name: str) -> int:
             headers=_user_headers(token),
             params={"q": f"repo:{full_name} is:pr is:open", "per_page": 1},
         )
-    if resp.status_code != 200:
-        return 0
+    resp.raise_for_status()
     return resp.json().get("total_count", 0)
 
 

@@ -40,22 +40,22 @@ export default function PullRequestList({ repo, onReviewStart }) {
         <div className="error-banner" role="alert">
           {error} <button className="btn secondary btn-small" onClick={() => setRetry(n => n + 1)}>Retry</button>
         </div>
-      ) : pulls === null ? <p role="status">Loading pull requests…</p> : (
+      ) : pulls === null ? <p className="muted-text" role="status">Loading pull requests…</p> : (
         <>
           {pulls.length === 0 && <p className="muted-text">No pull requests on this page.</p>}
           <ul className="pr-list">
             {pulls.map(pr => (
               <li key={pr.number} className="pr-item">
                 <div className="pr-item-main">
-                  {pr.user_avatar && <img className="pr-avatar" src={pr.user_avatar} alt={pr.user} />}
+                  {pr.user_avatar && <img className="avatar" src={pr.user_avatar} alt="" loading="lazy" />}
                   <div className="pr-item-info">
                     <a className="pr-title" href={pr.html_url} target="_blank" rel="noreferrer">
                       #{pr.number} {pr.title}
                     </a>
                     <span className="pr-meta">
                       {pr.state === 'closed' && <span className="badge">Closed </span>}
-                {pr.draft && <span className="badge badge-pending">draft</span>}{' '}
-                      {pr.head} → {pr.base} · by {pr.user || 'deleted user'}
+                      {pr.draft && <span className="badge badge-pending">draft</span>}{' '}
+                      {pr.head || "Deleted branch"} → {pr.base || "Unknown base"} · by {pr.user || 'deleted user'}
                     </span>
                   </div>
                   <button

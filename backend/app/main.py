@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes.auth_routes import router as auth_router
 from app.api.routes.health_routes import router as health_router
+from app.api.routes.history_routes import router as history_router
 from app.api.routes.home_routes import router as home_router
 from app.api.routes.repo_routes import router as repo_router
 from app.api.routes.review_routes import router as review_router
@@ -40,3 +41,4 @@ app.include_router(health_router)
 app.include_router(review_router)
 app.include_router(auth_router)
 app.include_router(repo_router)
+app.include_router(history_router)

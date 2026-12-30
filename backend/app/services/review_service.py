@@ -95,16 +95,16 @@ async def stream_pr_review(
 
     # Step 2: Run Specialist Agents Concurrently
     agents = [
-        ("security", security_agent(initial_state)),
-        ("quality", quality_agent(initial_state)),
-        ("performance", performance_agent(initial_state)),
-        ("testing", testing_agent(initial_state)),
-        ("architecture", architecture_agent(initial_state)),
+        ("security", security_agent),
+        ("quality", quality_agent),
+        ("performance", performance_agent),
+        ("testing", testing_agent),
+        ("architecture", architecture_agent),
     ]
 
-    async def run_agent(name, coro):
+    async def run_agent(name, agent):
         try:
-            res = await coro
+            res = await agent(initial_state)
             return name, res, None
         except Exception as e:
             return name, None, e
@@ -116,17 +116,23 @@ async def stream_pr_review(
     errors = []
     failed_agents = []
 
-    for future in asyncio.as_completed(futures):
-        name, result, err = await future
-        if err:
-            logger.warning("Agent %s execution failed: %s", name, err)
-            failed_agents.append(name)
-            errors.append(f"{name}: {str(err)}")
-            yield {"event": "agent_failed", "data": name}
-        else:
-            yield {"event": "agent_done", "data": name}
-            merged.update(result)
-            success_count += 1
+    try:
+        for future in asyncio.as_completed(futures):
+            name, result, err = await future
+            if err:
+                logger.warning("Agent %s execution failed: %s", name, err)
+                failed_agents.append(name)
+                errors.append(f"{name}: {str(err)}")
+                yield {"event": "agent_failed", "data": name}
+            else:
+                yield {"event": "agent_done", "data": name}
+                merged.update(result)
+                success_count += 1
+
+    finally:
+        for task in futures:
+            task.cancel()
+        await asyncio.gather(*futures, return_exceptions=True)
 
     if success_count == 0:
         yield {"event": "error", "data": f"All review agents failed to run: {', '.join(errors)}"}

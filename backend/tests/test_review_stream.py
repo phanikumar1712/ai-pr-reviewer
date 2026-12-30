@@ -116,3 +116,23 @@ class TestReviewStream(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(events[-1]["event"], "complete")
         self.assertEqual(len(threads), 2)
         self.assertNotIn(threading.get_ident(), threads)
+
+    async def test_closing_stream_cancels_unfinished_agents(self):
+        import asyncio
+
+        stopped = asyncio.Event()
+
+        async def wait_for_cancel(state):
+            try:
+                await asyncio.Event().wait()
+            finally:
+                stopped.set()
+
+        self.agents["quality"].side_effect = wait_for_cancel
+        stream = stream_pr_review(self.pr_url)
+        async for event in stream:
+            if event["event"] == "agent_done":
+                break
+        await stream.aclose()
+        self.assertTrue(stopped.is_set())
+        self.post.assert_not_called()

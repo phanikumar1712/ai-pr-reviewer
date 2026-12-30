@@ -1,7 +1,5 @@
 import ReviewInsights from './ReviewInsights'
-import FixPatch from './FixPatch'
-import FindingFilters from './FindingFilters'
-import { fileLabels, filterFindings } from '../findings.mjs'
+import Findings from './Findings'
 import ReportDownload from './ReportDownload'
 import React, { useState, useEffect } from 'react'
 import ReviewChat from './ReviewChat'
@@ -9,20 +7,14 @@ import useReviewStream from '../hooks/useReviewStream'
 import ReviewProgress from './ReviewProgress'
 
 export default function ReviewDashboard({ repo, prNumber, reviewData, publish = false, incremental = false, onReset }) {
-  const [selectedFileIndex, setSelectedFileIndex] = useState(0)
   const { report: currentReviewData, status, error, unchanged } = useReviewStream({
     repo, prNumber, publish, incremental, reviewData,
   })
 
-  // Extract file list from currentReviewData
-  const [filters, setFilters] = useState({ query: '', severity: '' })
   const allFiles = currentReviewData?.files_with_issues || []
-  const files = filterFindings(allFiles, filters.query, filters.severity)
+  const totalIssues = currentReviewData?.stats?.total_issues || 0
   const failedAgents = currentReviewData?.failed_agents || []
   const incomplete = failedAgents.length > 0 || currentReviewData?.truncated
-  const labels = fileLabels(files)
-  const activeFile = files[selectedFileIndex] || null
-
   const [copyStatus, setCopyStatus] = useState('')
   useEffect(() => {
     if (!copyStatus) return
@@ -152,128 +144,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
               </div>
             )}
 
-            {/* File List tabs (Sage Green pastel background) */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div style={{ fontFamily: 'var(--font-headings)', fontSize: '1.2rem', fontWeight: 600 }}>Files with Issues</div>
-              {allFiles.length > 0 && (
-                <FindingFilters files={allFiles} filters={filters} onChange={next => {
-                  setFilters(next)
-                  setSelectedFileIndex(0)
-                }} />
-              )}
-              {allFiles.length > 0 && files.length === 0 ? (
-                <p role="status">No findings match these filters.</p>
-              ) : files.length === 0 ? (
-                <div className="file-header" style={{ backgroundColor: 'var(--bg-card-clay)' }}>
-                  <div className="file-path">
-                    <span className="material-symbols-outlined">check_circle</span>
-                    <span className="mono bold">{incomplete ? 'No findings from completed checks.' : 'No issues found in files.'}</span>
-                  </div>
-                </div>
-              ) : (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                  {files.map((file, idx) => (
-                    <button
-                      key={file.path}
-                      aria-pressed={idx === selectedFileIndex}
-                      title={file.path}
-                      className={`btn toggle ${idx === selectedFileIndex ? 'active' : ''}`}
-                      onClick={() => setSelectedFileIndex(idx)}
-                      style={{ fontSize: '0.85rem', overflowWrap: 'anywhere' }}
-                    >
-                      <span className="material-symbols-outlined" style={{ fontSize: '1.1rem', marginRight: 4 }}>description</span>
-                      {labels[idx]} ({file.issue_count})
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Selected File Details */}
-            {activeFile && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                <div className="file-header">
-                  <div className="file-path">
-                    <span className="material-symbols-outlined">description</span>
-                    <span className="mono bold">{activeFile.path}</span>
-                  </div>
-                  <div className="file-meta">
-                    <span>{activeFile.issue_count} issue(s) detected</span>
-                  </div>
-                </div>
-
-                {/* Render the list of issues for the active file */}
-                {activeFile.issues?.map((issue, index) => (
-                  <div key={index} className="ai-card danger">
-                    <div className="ai-card-header">
-                      <span className="ai-pill" style={{
-                        backgroundColor: issue.severity.toLowerCase() === 'critical' || issue.severity.toLowerCase() === 'high' ? 'var(--error-red)' : 'var(--text-dark)'
-                      }}>
-                        {issue.severity.toUpperCase()}
-                      </span>
-                      <span>Category: {issue.category}</span>
-                      {issue.line && <span>Line {issue.line}</span>}
-                    </div>
-
-                    <h4 style={{ fontFamily: 'var(--font-headings)', margin: '0 0 10px 0', fontSize: '1.2rem' }}>Problem</h4>
-                    <p style={{ margin: '0 0 16px 0', fontSize: '0.95rem', lineHeight: 1.5 }}>{issue.problem}</p>
-
-                    {issue.code_snippet && (
-                      <div style={{ marginBottom: '20px' }}>
-                        <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <span className="material-symbols-outlined" style={{ fontSize: '1rem', color: 'var(--error-red)' }}>code</span>
-                          Original Code Snippet
-                        </div>
-                        <div className="code-panel" style={{ borderLeft: '3px solid var(--error-red)', padding: '12px' }}>
-                          <pre style={{ margin: 0, overflowX: 'auto', fontFamily: 'var(--font-mono)', fontSize: '0.82rem' }}><code style={{ color: '#fca5a5' }}>{issue.code_snippet}</code></pre>
-                        </div>
-                      </div>
-                    )}
-
-                    {issue.recommendation && (
-                      <>
-                        <h4 style={{ fontFamily: 'var(--font-headings)', margin: '0 0 10px 0', fontSize: '1.1rem', color: 'var(--success-green)' }}>Recommendation</h4>
-                        {issue.recommendation.includes('\n') || issue.recommendation.startsWith('`') || issue.recommendation.includes(' ') && issue.recommendation.length > 50 ? (
-                          <div className="code-suggestion" style={{ marginBottom: '16px' }}>
-                            <pre><code>{issue.recommendation.replace(/```/g, '')}</code></pre>
-                          </div>
-                        ) : (
-                          <p style={{ margin: '0 0 16px 0', fontSize: '0.9rem', lineHeight: 1.5 }} className="code-inline">{issue.recommendation}</p>
-                        )}
-                      </>
-                    )}
-
-                    {issue.suggestion_snippet && (
-                      <div style={{ marginBottom: '20px', marginTop: '12px' }}>
-                        <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <span className="material-symbols-outlined" style={{ fontSize: '1rem', color: 'var(--success-green)' }}>bolt</span>
-                          Suggested Fix Snippet
-                        </div>
-                        <div className="code-panel" style={{ borderLeft: '3px solid var(--success-green)', padding: '12px' }}>
-                          <pre style={{ margin: 0, overflowX: 'auto', fontFamily: 'var(--font-mono)', fontSize: '0.82rem' }}><code style={{ color: '#a7f3d0' }}>{issue.suggestion_snippet}</code></pre>
-                        </div>
-                      </div>
-                    )}
-
-                    <FixPatch issue={issue} path={activeFile.path} />
-                    <div className="ai-actions" style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
-                      {issue.suggestion_snippet && (
-                        <button className="btn primary small" onClick={() => copyToClipboard(issue.suggestion_snippet)}>
-                          <span className="material-symbols-outlined" style={{ fontSize: '1rem' }}>content_copy</span>
-                          Copy Solution Code
-                        </button>
-                      )}
-                      {issue.recommendation && (
-                        <button className={`btn small ${issue.suggestion_snippet ? 'secondary' : 'primary'}`} onClick={() => copyToClipboard(issue.recommendation)}>
-                          {!issue.suggestion_snippet && <span className="material-symbols-outlined" style={{ fontSize: '1rem' }}>content_copy</span>}
-                          Copy Explanation
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+            <Findings files={allFiles} incomplete={incomplete} onCopy={copyToClipboard} />
           </section>
 
           {/* Insights Panel (Clay/Beige background) */}

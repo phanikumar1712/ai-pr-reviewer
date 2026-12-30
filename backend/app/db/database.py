@@ -14,7 +14,7 @@ db = SqliteDatabase(
 
 def init_db():
     """Create tables if they don't exist. Called on app startup."""
-    from app.db.models import User, Repository, SyncJob, SavedReview
+    from app.db.models import User, Repository, SyncJob, SavedReview, ReviewHook, HookRun
 
     db.connect(reuse_if_open=True)
-    db.create_tables([User, Repository, SyncJob, SavedReview], safe=True)
+    db.create_tables([User, Repository, SyncJob, SavedReview, ReviewHook, HookRun], safe=True)

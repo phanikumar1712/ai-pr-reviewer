@@ -83,3 +83,19 @@ class SavedReview(BaseModel):
 
     class Meta:
         indexes = ((("user", "repo", "number", "id"), False),)
+
+
+class ReviewHook(BaseModel):
+    repository = ForeignKeyField(Repository, unique=True, on_delete="CASCADE")
+    secret = TextField()
+
+
+class HookRun(BaseModel):
+    hook = ForeignKeyField(ReviewHook, on_delete="CASCADE")
+    number = IntegerField()
+    head = CharField()
+    status = CharField(default="queued")
+    created_at = DateTimeField(default=utcnow)
+
+    class Meta:
+        indexes = ((("hook", "number", "head"), True),)

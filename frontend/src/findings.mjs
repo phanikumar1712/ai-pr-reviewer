@@ -22,3 +22,11 @@ export function fileLabels(files) {
   }
   return names.map((name, i) => duplicates.has(name) ? files[i].path : name)
 }
+
+const severityOrder = ['CRITICAL', 'HIGH', 'MEDIUM', 'WARNING', 'LOW', 'INFO']
+
+export function severityOptions(files) {
+  const levels = new Set(files.flatMap(file => file.issues.map(issue => issue.severity.trim().toUpperCase())))
+  const known = severityOrder.filter(level => levels.delete(level))
+  return [...known, ...[...levels].filter(Boolean).sort()]
+}

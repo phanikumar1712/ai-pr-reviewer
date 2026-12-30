@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { fileLabels, filterFindings } from '../src/findings.mjs'
+import { fileLabels, filterFindings, severityOptions } from '../src/findings.mjs'
 
 const files = [{ path: 'src/App.js', issue_count: 2, issues: [
   { category: 'Quality', severity: 'low', problem: 'Spacing', recommendation: 'Format' },
@@ -24,4 +24,9 @@ test('searches category, problem and recommendation', () => {
 test('file tabs distinguish duplicate filenames while keeping unique names short', () => {
   const paths = ['src/main.js', 'test/main.js', 'src/auth.js']
   assert.deepEqual(fileLabels(paths.map(path => ({ path }))), ['src/main.js', 'test/main.js', 'auth.js'])
+})
+
+test('severity options prioritize urgent findings and preserve custom labels', () => {
+  const issues = ['High', ' note ', 'LOW', 'low', 'CRITICAL'].map(severity => ({ severity }))
+  assert.deepEqual(severityOptions([{ issues }]), ['CRITICAL', 'HIGH', 'LOW', 'NOTE'])
 })

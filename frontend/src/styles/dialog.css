@@ -1,0 +1,14 @@
+body:has(dialog[open]) { overflow: hidden; }
+.review-dialog {
+  width: min(94vw, 510px); padding: clamp(18px, 4vw, 30px);
+  border: 1px solid var(--border-medium); border-radius: 18px;
+  background: var(--bg-card); box-shadow: 0 24px 100px #0009;
+}
+.review-dialog::backdrop { background: #050608bf; backdrop-filter: blur(5px); }
+.review-form { display: grid; gap: 18px; font-size: .94rem; }
+.review-form input[type=text] { display: block; margin-top: 8px; }
+.review-form label:has(input[type=checkbox]) { display: flex; gap: 10px; align-items: center; cursor: pointer; }
+.review-form label:has(:disabled) { color: var(--text-muted); cursor: default; }
+.review-form input[type=checkbox] { flex-shrink: 0; }
+.review-form .row { justify-content: flex-end; border-top: 1px solid var(--border-light); padding-top: 18px; }
+.publish-note { color: #ffca75; }

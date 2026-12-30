@@ -4,21 +4,34 @@ import { api } from '../api'
 export default function PullRequestList({ repo, onReviewStart }) {
   const [pulls, setPulls] = useState(null)
   const [error, setError] = useState('')
+  const [page, setPage] = useState(1)
+  const [hasNext, setHasNext] = useState(false)
+  const [retry, setRetry] = useState(0)
+
   useEffect(() => {
-    let cancelled = false
+    const controller = new AbortController()
+    const { signal } = controller
     setPulls(null)
     setError('')
-    api(`/repos/${repo.id}/pulls?state=open`)
-      .then(data => { if (!cancelled) setPulls(data.pulls) })
-      .catch(err => { if (!cancelled) setError(err.message) })
-    return () => { cancelled = true }
-  }, [repo.id])
+    api(`/repos/${repo.id}/pulls?state=open&page=${page}`, { signal })
+      .then(data => {
+        if (signal.aborted) return
+        setPulls(data.pulls)
+        setHasNext(data.has_next)
+      })
+      .catch(err => { if (!signal.aborted) setError(err.message) })
+    return () => controller.abort()
+  }, [repo.id, page, retry])
 
-  if (error) return <div className="error-banner">{error}</div>
+  if (error) return <div className="error-banner" role="alert">
+    {error} <button className="btn secondary btn-small" onClick={() => setRetry(n => n + 1)}>Retry</button>
+  </div>
   if (pulls === null) return <p className="muted-text">Loading pull requests…</p>
-  if (pulls.length === 0) return <p className="muted-text">No open pull requests in this repository.</p>
+
 
   return (
+    <>
+    {pulls.length === 0 && <p className="muted-text">No pull requests on this page.</p>}
     <ul className="pr-list">
       {pulls.map(pr => (
         <li key={pr.number} className="pr-item">
@@ -43,5 +56,13 @@ export default function PullRequestList({ repo, onReviewStart }) {
         </li>
       ))}
     </ul>
+    {(page > 1 || hasNext) && (
+      <nav className="row" aria-label="Pull request pages">
+        <button className="btn toggle" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
+        <span>Page {page}</span>
+        <button className="btn toggle" disabled={!hasNext} onClick={() => setPage(page + 1)}>Next</button>
+      </nav>
+    )}
+    </>
   )
 }

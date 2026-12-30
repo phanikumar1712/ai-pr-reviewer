@@ -326,7 +326,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, onReset })
         <aside className="side-nav">
           <div className="side-brand" style={{ cursor: 'pointer', gap: '0px' }} onClick={onReset}>
             <div>
-              <div className="brand-title" style={{ fontSize: '1.25rem', fontWeight: 800 }}>CodeArmor</div>
+              <div className="brand-title" style={{ fontSize: '1.25rem', fontWeight: 800 }}>AI PR Reviewer</div>
               <div className="brand-label">Dashboard Workspace</div>
             </div>
           </div>
@@ -424,7 +424,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, onReset })
       <aside className="side-nav">
         <div className="side-brand" style={{ cursor: 'pointer', gap: '0px' }} onClick={onReset}>
           <div>
-            <div className="brand-title" style={{ fontSize: '1.25rem', fontWeight: 800 }}>CodeArmor</div>
+            <div className="brand-title" style={{ fontSize: '1.25rem', fontWeight: 800 }}>AI PR Reviewer</div>
             <div className="brand-label">Dashboard Workspace</div>
           </div>
         </div>

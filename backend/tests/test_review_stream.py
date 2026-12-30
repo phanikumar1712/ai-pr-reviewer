@@ -74,3 +74,21 @@ class TestReviewStream(unittest.IsolatedAsyncioTestCase):
             report = await run_pr_review(self.pr_url)
         self.assertEqual(report.failed_agents, ["security"])
         self.post.assert_not_called()
+
+    async def test_clean_complete_review_submits_once_with_user_token(self):
+        events = [event async for event in stream_pr_review(
+            self.pr_url, post_to_github=True, token="fixture",
+        )]
+        self.post.assert_called_once()
+        self.assertEqual(self.post.call_args.kwargs["event"], "APPROVE")
+        self.assertEqual(self.post.call_args.kwargs["token"], "fixture")
+        self.assertEqual(events[-1]["event"], "complete")
+        self.assertEqual(json.loads(events[-1]["data"])["failed_agents"], [])
+
+    async def test_rejected_submission_still_returns_the_report(self):
+        self.post.side_effect = RuntimeError("Write access denied")
+        events = [event async for event in stream_pr_review(self.pr_url)]
+        self.post.assert_called_once()
+        report = json.loads(events[-1]["data"])
+        self.assertEqual(report["summary"], "Reviewed")
+        self.assertEqual(report["github_error"], "Write access denied")

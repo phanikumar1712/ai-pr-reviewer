@@ -1,3 +1,4 @@
+import { ChevronDown, Lock, Star } from 'lucide-react'
 import ReviewSettings from './ReviewSettings'
 import ReviewAutomation from './ReviewAutomation'
 import React, { useEffect, useState } from 'react'
@@ -16,6 +17,8 @@ export default function RepoList({ refreshKey, onReviewStart, onDisconnected }) 
   const [loading, setLoading] = useState(true)
   const [expandedId, setExpandedId] = useState(null)
   const [error, setError] = useState('')
+  const [disconnecting, setDisconnecting] = useState(null)
+  const [disconnectError, setDisconnectError] = useState(null)
   const [retry, setRetry] = useState(0)
 
   useEffect(() => {
@@ -44,15 +47,19 @@ export default function RepoList({ refreshKey, onReviewStart, onDisconnected }) 
     }
   }, [refreshKey, retry])
 
-  const disconnect = async (id) => {
-    if (!window.confirm('Disconnect this repository?')) return
+  const disconnect = async ({ id, full_name }) => {
+    if (!window.confirm('Disconnect ' + full_name + '? This also removes its settings and automatic reviews.')) return
+    setDisconnecting(id)
+    setDisconnectError(null)
     try {
       await api(`/repos/${id}`, { method: 'DELETE' })
       setRepos(rs => rs.filter(r => r.id !== id))
       onDisconnected()
       if (expandedId === id) setExpandedId(null)
     } catch (err) {
-      alert('Failed to disconnect: ' + err.message)
+      setDisconnectError({ id, message: err.message })
+    } finally {
+      setDisconnecting(null)
     }
   }
 
@@ -71,21 +78,21 @@ export default function RepoList({ refreshKey, onReviewStart, onDisconnected }) 
         const meta = STATUS_META[repo.sync_status] || STATUS_META.pending
         const expanded = expandedId === repo.id
         return (
-          <li key={repo.id} className={`repo-card glass-card ${expanded ? 'repo-card-expanded' : ''}`}>
+          <li key={repo.id} className="repo-card panel">
             <button type="button" aria-expanded={expanded}
-              className="repo-card-main repo-card-clickable"
+              className="repo-card-main"
               onClick={() => setExpandedId(expanded ? null : repo.id)}
             >
               <span className="repo-card-name">
-                <span className="repo-card-chevron">{expanded ? '▾' : '▸'}</span> {repo.full_name}
+                <ChevronDown aria-hidden="true" /> {repo.full_name}
               </span>
               <span className={`badge ${meta.cls}`}>{meta.label}</span>
             </button>
             <div className="repo-card-meta">
               {repo.language && <span>{repo.language}</span>}
-              <span>⭐ {repo.stars}</span>
+              <span><Star aria-label="Stars" /> {repo.stars}</span>
               {repo.sync_status === 'synced' && <span>{repo.open_prs} open PR{repo.open_prs === 1 ? '' : 's'}</span>}
-              {repo.private && <span>🔒 private</span>}
+              {repo.private && <span><Lock /> Private</span>}
             </div>
             {repo.description && <p className="repo-card-desc">{repo.description}</p>}
 
@@ -102,7 +109,10 @@ export default function RepoList({ refreshKey, onReviewStart, onDisconnected }) 
               <a className="btn secondary btn-small" href={repo.html_url} target="_blank" rel="noreferrer">
                 View on GitHub
               </a>
-              <button className="btn secondary btn-small" onClick={() => disconnect(repo.id)}>Disconnect</button>
+              <button className="btn secondary btn-small" disabled={disconnecting !== null} onClick={() => disconnect(repo)}>
+                {disconnecting === repo.id ? 'Disconnecting…' : 'Disconnect'}
+              </button>
+              {disconnectError?.id === repo.id && <p role="alert">{disconnectError.message}</p>}
             </div>
           </li>
         )

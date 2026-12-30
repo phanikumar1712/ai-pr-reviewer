@@ -2,25 +2,30 @@ import re
 
 
 def parse_diff_files(diff: str) -> list[str]:
-    pattern = r"diff --git a/(.*?) b/"
-    matches = re.findall(pattern, diff)
-    return list(set(matches))
+    pattern = r"^diff --git a/.*? b/([^\r\n]+)"
+    matches = re.findall(pattern, diff, re.MULTILINE)
+    return list(dict.fromkeys(matches))
+
+
+def _changed_lines(diff: str, prefix: str) -> list[str]:
+    lines = []
+    in_hunk = False
+    for line in diff.splitlines():
+        if line.startswith("diff --git "):
+            in_hunk = False
+        elif line.startswith("@@ "):
+            in_hunk = True
+        elif line.startswith(prefix) and (in_hunk or not line.startswith(prefix * 3)):
+            lines.append(line)
+    return lines
 
 
 def extract_added_lines(diff: str) -> list[str]:
-    added = []
-    for line in diff.splitlines():
-        if line.startswith("+") and not line.startswith("+++"):
-            added.append(line)
-    return added
+    return _changed_lines(diff, "+")
 
 
 def extract_removed_lines(diff: str) -> list[str]:
-    removed = []
-    for line in diff.splitlines():
-        if line.startswith("-") and not line.startswith("---"):
-            removed.append(line)
-    return removed
+    return _changed_lines(diff, "-")
 
 
 def summarize_diff(diff: str) -> dict:

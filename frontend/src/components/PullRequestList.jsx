@@ -1,12 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { api } from '../api'
 
-export default function PullRequestList({ repo, onReviewSuccess, onReviewStart }) {
+export default function PullRequestList({ repo, onReviewStart }) {
   const [pulls, setPulls] = useState(null)
   const [error, setError] = useState('')
-  const [reviewing, setReviewing] = useState(null)
-  const [reviewResult, setReviewResult] = useState(null)
-
   useEffect(() => {
     let cancelled = false
     setPulls(null)
@@ -16,22 +13,6 @@ export default function PullRequestList({ repo, onReviewSuccess, onReviewStart }
       .catch(err => { if (!cancelled) setError(err.message) })
     return () => { cancelled = true }
   }, [repo.id])
-
-  const runReview = async (pr) => {
-    setReviewing(pr.number)
-    setReviewResult(null)
-    try {
-      const data = await api('/review', {
-        method: 'POST',
-        body: JSON.stringify({ pr_url: `https://github.com/${repo.full_name}/pull/${pr.number}` }),
-      })
-      setReviewResult({ number: pr.number, data })
-    } catch (err) {
-      setReviewResult({ number: pr.number, error: err.message })
-    } finally {
-      setReviewing(null)
-    }
-  }
 
   if (error) return <div className="error-banner">{error}</div>
   if (pulls === null) return <p className="muted-text">Loading pull requests…</p>
@@ -54,39 +35,11 @@ export default function PullRequestList({ repo, onReviewSuccess, onReviewStart }
             </div>
             <button
               className="btn primary btn-small"
-              disabled={reviewing !== null}
-              onClick={() => {
-                if (onReviewStart) {
-                  onReviewStart(repo.full_name, pr.number)
-                } else {
-                  runReview(pr)
-                }
-              }}
+              onClick={() => onReviewStart(repo.full_name, pr.number)}
             >
               AI Review
             </button>
           </div>
-
-          {reviewResult && reviewResult.number === pr.number && (
-            reviewResult.error ? (
-              <div className="error-banner">Review failed: {reviewResult.error}</div>
-            ) : (
-              <div className="result pr-review-result" style={{ fontFamily: 'var(--font-sans)', fontSize: '0.95rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
-                  <strong>{reviewResult.data.stats?.total_issues ?? 0} issue(s) found</strong>
-                  <button 
-                    className="btn primary btn-small" 
-                    onClick={() => onReviewSuccess && onReviewSuccess(repo.full_name, pr.number, reviewResult.data)}
-                  >
-                    View Detailed Report
-                  </button>
-                </div>
-                <div style={{ color: 'var(--text-muted)', lineHeight: 1.5, whiteSpace: 'pre-line' }}>
-                  {reviewResult.data.summary}
-                </div>
-              </div>
-            )
-          )}
         </li>
       ))}
     </ul>

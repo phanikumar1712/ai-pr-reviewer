@@ -9,7 +9,7 @@ const STATUS_META = {
   failed: { label: 'Sync failed', cls: 'badge-failed' },
 }
 
-export default function RepoList({ refreshKey, onReviewSuccess, onReviewStart }) {
+export default function RepoList({ refreshKey, onReviewStart }) {
   const [repos, setRepos] = useState([])
   const [loading, setLoading] = useState(true)
   const [expandedId, setExpandedId] = useState(null)
@@ -88,7 +88,7 @@ export default function RepoList({ refreshKey, onReviewSuccess, onReviewStart })
             {expanded && (
               <div className="repo-card-pulls">
                 <h4 className="pr-list-title">Open pull requests</h4>
-                <PullRequestList repo={repo} onReviewSuccess={onReviewSuccess} onReviewStart={onReviewStart} />
+                <PullRequestList repo={repo} onReviewStart={onReviewStart} />
               </div>
             )}
 

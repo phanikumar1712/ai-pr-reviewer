@@ -4,33 +4,16 @@ import FindingFilters from './FindingFilters'
 import { fileLabels, filterFindings } from '../findings.mjs'
 import { scoreReview } from '../reviewScore.mjs'
 import ReportDownload from './ReportDownload'
-import React, { useState, useEffect, useRef } from 'react'
-import { api } from '../api'
+import React, { useState, useEffect } from 'react'
+import ReviewChat from './ReviewChat'
 import useReviewStream from '../hooks/useReviewStream'
 import ReviewProgress from './ReviewProgress'
 
 export default function ReviewDashboard({ repo, prNumber, reviewData, publish = false, incremental = false, onReset }) {
   const [selectedFileIndex, setSelectedFileIndex] = useState(0)
-  const [askInput, setAskInput] = useState('')
-  const [askExpanded, setAskExpanded] = useState(false)
-  const [chatMessages, setChatMessages] = useState([
-    {
-      sender: 'ai',
-      text: 'Hi, I’m the AI Review Assistant. Ask me anything about the pull request, code suggestions, or safety checks.'
-    }
-  ])
-
   const { report: currentReviewData, status, error, unchanged } = useReviewStream({
     repo, prNumber, publish, incremental, reviewData,
   })
-
-  const chatLogRef = useRef(null)
-
-  useEffect(() => {
-    if (chatLogRef.current) {
-      chatLogRef.current.scrollTop = chatLogRef.current.scrollHeight
-    }
-  }, [chatMessages])
 
   // Extract file list from currentReviewData
   const [filters, setFilters] = useState({ query: '', severity: '' })
@@ -51,152 +34,6 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
   const radius = 58
   const circumference = 2 * Math.PI * radius
   const strokeDashoffset = circumference - (circumference * score) / 100
-
-  // Helper to format response messages with basic markdown support (code blocks, inline code)
-  const formatInline = (line, keyPrefix) => {
-    const inlineParts = line.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*)/g)
-    return inlineParts.map((subPart, subIdx) => {
-      if (subPart.startsWith('`') && subPart.endsWith('`')) {
-        return (
-          <code key={`${keyPrefix}-${subIdx}`} style={{
-            backgroundColor: 'rgba(0, 0, 0, 0.05)',
-            padding: '2px 4px',
-            borderRadius: '4px',
-            fontFamily: 'var(--font-mono)',
-            fontSize: '0.85em',
-            wordBreak: 'break-all'
-          }}>
-            {subPart.slice(1, -1)}
-          </code>
-        );
-      }
-      if (subPart.startsWith('**') && subPart.endsWith('**')) {
-        return <strong key={`${keyPrefix}-${subIdx}`}>{subPart.slice(2, -2)}</strong>;
-      }
-      return subPart;
-    });
-  };
-
-  const formatMessageText = (text) => {
-    if (!text) return '';
-    const parts = text.split(/(```[\s\S]*?```)/g);
-    return parts.map((part, idx) => {
-      if (part.startsWith('```')) {
-        const lines = part.slice(3, -3).trim().split('\n');
-        let code = part.slice(3, -3).trim();
-        if (lines.length > 0 && /^[a-zA-Z0-9_-]+$/.test(lines[0])) {
-          code = lines.slice(1).join('\n');
-        }
-        return (
-          <pre key={idx} style={{
-            backgroundColor: 'rgba(0, 0, 0, 0.05)',
-            padding: '8px',
-            borderRadius: '6px',
-            overflowX: 'auto',
-            margin: '8px 0',
-            fontFamily: 'var(--font-mono)',
-            fontSize: '0.78rem',
-            borderLeft: '3px solid var(--text-dark)',
-            whiteSpace: 'pre-wrap',
-            wordBreak: 'break-all'
-          }}>
-            <code>{code}</code>
-          </pre>
-        );
-      }
-
-      const lines = part.split('\n');
-      return (
-        <span key={idx} style={{ whiteSpace: 'pre-wrap' }}>
-          {lines.map((line, lineIdx) => {
-            const headingMatch = line.match(/^(#{1,4})\s+(.*)$/);
-            const bulletMatch = line.match(/^(\s*)[-*]\s+(.*)$/);
-            let content;
-            if (headingMatch) {
-              content = (
-                <strong style={{ display: 'inline-block', fontSize: '0.95em', marginTop: lineIdx > 0 ? 6 : 0 }}>
-                  {formatInline(headingMatch[2], `${idx}-${lineIdx}`)}
-                </strong>
-              );
-            } else if (bulletMatch) {
-              content = (
-                <span style={{ display: 'inline-flex', gap: 6, paddingLeft: bulletMatch[1].length * 6 }}>
-                  <span style={{ flexShrink: 0 }}>•</span>
-                  <span>{formatInline(bulletMatch[2], `${idx}-${lineIdx}`)}</span>
-                </span>
-              );
-            } else {
-              content = formatInline(line, `${idx}-${lineIdx}`);
-            }
-            return (
-              <React.Fragment key={lineIdx}>
-                {lineIdx > 0 && '\n'}
-                {content}
-              </React.Fragment>
-            );
-          })}
-        </span>
-      );
-    });
-  };
-
-  // Handle Ask AI interaction using the real backend /review/chat endpoint
-  const asking = chatMessages.some(message => message.loading)
-  const handleAskSubmit = async (e) => {
-    e.preventDefault()
-    if (asking || !askInput.trim()) return
-
-    const userMsg = askInput.trim()
-    setChatMessages((prev) => [...prev, { sender: 'user', text: userMsg }])
-    setAskInput('')
-
-    // Add a loading placeholder
-    setChatMessages((prev) => [...prev, { sender: 'ai', text: 'Thinking...', loading: true }])
-
-    // Build chat history matching the format expected by the backend
-    const history = chatMessages.filter(msg => !msg.error).map(msg => ({ sender: msg.sender, text: msg.text }))
-
-    // Flatten all issues from files to pass as context
-    const flatIssues = []
-    if (currentReviewData && currentReviewData.files_with_issues) {
-      currentReviewData.files_with_issues.forEach(file => {
-        if (file.issues) {
-          file.issues.forEach(issue => {
-            flatIssues.push({
-              file: file.path,
-              severity: issue.severity,
-              category: issue.category,
-              problem: issue.problem,
-              recommendation: issue.recommendation,
-              code_snippet: issue.code_snippet,
-              suggestion_snippet: issue.suggestion_snippet
-            })
-          })
-        }
-      })
-    }
-
-    try {
-      const data = await api('/review/chat', {
-        method: 'POST',
-        body: JSON.stringify({
-          message: userMsg,
-          history: history,
-          issues: flatIssues
-        })
-      })
-
-      setChatMessages((prev) => {
-        const filtered = prev.filter(msg => !msg.loading)
-        return [...filtered, { sender: 'ai', text: data.response }]
-      })
-    } catch (err) {
-      setChatMessages((prev) => {
-        const filtered = prev.filter(msg => !msg.loading)
-        return [...filtered, { sender: 'ai', error: true, text: `Error: ${err.message}` }]
-      })
-    }
-  }
 
   const [copyStatus, setCopyStatus] = useState('')
   useEffect(() => {
@@ -546,76 +383,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
               <div className="timeline-step done"><span />Completed Audit Report</div>
             </div>
 
-            {/* Interactive Ask AI Widget */}
-            <div className={`ask-card ${askExpanded ? 'expanded' : ''}`}>
-              <div className="ask-header">
-                <span className="material-symbols-outlined">auto_awesome</span>
-                <h4>Ask Review Assistant</h4>
-                <button
-                  type="button"
-                  className="ask-expand-btn"
-                  title={askExpanded ? 'Collapse panel' : 'Expand to full height'}
-                  onClick={() => setAskExpanded(prev => !prev)}
-                >
-                  <span className="material-symbols-outlined">
-                    {askExpanded ? 'close_fullscreen' : 'open_in_full'}
-                  </span>
-                </button>
-              </div>
-
-               {/* Chat log */}
-              <div
-                ref={chatLogRef}
-                className="ask-chat-log"
-                style={{
-                  maxHeight: askExpanded ? 'none' : '220px',
-                  flex: askExpanded ? 1 : 'none',
-                  overflowY: 'auto',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 8,
-                  fontSize: askExpanded ? '0.88rem' : '0.82rem',
-                  borderBottom: '1px solid var(--border-light)',
-                  paddingBottom: 10
-                }}
-              >
-                {chatMessages.map((msg, index) => (
-                  <div key={index} style={{
-                    alignSelf: msg.sender === 'user' ? 'flex-end' : 'flex-start',
-                    backgroundColor: msg.sender === 'user' ? 'var(--text-dark)' : 'var(--bg-white)',
-                    color: msg.sender === 'user' ? 'var(--bg-cream)' : 'var(--text-dark)',
-                    padding: '6px 10px',
-                    borderRadius: '8px',
-                    maxWidth: '85%',
-                    border: msg.sender === 'ai' ? '1px solid var(--border-light)' : 'none',
-                    lineHeight: 1.4,
-                    fontStyle: msg.loading ? 'italic' : 'normal',
-                    opacity: msg.loading ? 0.7 : 1
-                  }}>
-                    {formatMessageText(msg.text)}
-                  </div>
-                ))}
-              </div>
-
-              <form onSubmit={handleAskSubmit} className="ask-input">
-                <textarea
-                  aria-label="Question for review assistant"
-                  placeholder="Ask a question about this PR..."
-                  rows="2"
-                  value={askInput}
-                  onChange={(e) => setAskInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-                      e.preventDefault()
-                      handleAskSubmit(e)
-                    }
-                  }}
-                />
-                <button type="submit" aria-label="Send question" disabled={asking || !askInput.trim()} className="action-btn">
-                  <span className="material-symbols-outlined">send</span>
-                </button>
-              </form>
-            </div>
+            <ReviewChat files={allFiles} />
           </aside>
         </main>
       </div>

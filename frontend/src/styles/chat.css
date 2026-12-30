@@ -1,0 +1,18 @@
+.chat { display: grid; gap: 16px; }
+.chat .bar button { padding: 6px; }
+.chat-log { max-height: 270px; overflow-y: auto; font-size: .92rem; }
+.chat-log article { margin-bottom: 12px; padding: 12px; background: var(--bg-input); border-radius: 10px; }
+.chat-log [data-sender=user] { background: #242e22; }
+.chat-log article > strong { display: block; margin-bottom: 6px; color: var(--lime); }
+.chat form { display: flex; align-items: end; gap: 8px; }
+.chat form button { padding: 12px; }
+.chat[data-expanded=true] { grid-column: 1/-1; }
+.chat[data-expanded=true] .chat-log { max-height: 65vh; }
+.chat[data-expanded=true] textarea { min-height: 100px; }
+.review-text { color: var(--text-gray); overflow-wrap: anywhere; }
+.review-text p { white-space: pre-wrap; }
+.review-text :is(p,.bullet-line) + :is(p,.bullet-line) { margin-top: 8px; }
+.review-text .bullet-line { padding-left: 1.2em; position: relative; }
+.bullet-line::before { content: '•'; position: absolute; left: 0; color: var(--lime); }
+.review-text code { color: var(--lime); font-size: .9em; }
+.review-text > div > strong { display: block; margin-block: .5em; }

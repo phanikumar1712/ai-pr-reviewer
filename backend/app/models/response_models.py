@@ -1,4 +1,4 @@
-from typing import Dict, List
+from typing import Dict, List, Literal
 
 from pydantic import BaseModel, Field
 
@@ -29,6 +29,11 @@ class ReviewStats(BaseModel):
     by_category: Dict[str, int]
 
 
+class RiskAssessment(BaseModel):
+    level: Literal["low", "moderate", "high", "unrated"]
+    reasons: list[str]
+
+
 class ReviewResponse(BaseModel):
     summary: str
     stats: ReviewStats
@@ -44,3 +49,4 @@ class ReviewResponse(BaseModel):
     truncated: bool = False
     submitted: bool = False
     history_error: bool = False
+    risk: RiskAssessment | None = None

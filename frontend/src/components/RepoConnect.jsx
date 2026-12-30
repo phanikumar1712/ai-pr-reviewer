@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { api } from '../api'
 
-export default function RepoConnect({ onConnected }) {
+export default function RepoConnect({ onConnected, refreshKey }) {
   const [tab, setTab] = useState('list') // 'list' | 'url'
   const [repos, setRepos] = useState([])
   const [page, setPage] = useState(1)
@@ -34,7 +34,7 @@ export default function RepoConnect({ onConnected }) {
       })
       .finally(() => { if (!signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [page, query])
+  }, [page, query, refreshKey])
 
   function filterPage(event) {
     event.preventDefault()
@@ -44,6 +44,7 @@ export default function RepoConnect({ onConnected }) {
 
   const connect = async (payload) => {
     setError('')
+    if (connecting) return
     setConnecting(payload.full_name || payload.url)
     try {
       const data = await api('/repos/connect', {
@@ -103,7 +104,7 @@ export default function RepoConnect({ onConnected }) {
                   ) : (
                     <button
                       className="btn secondary btn-small"
-                      disabled={connecting === r.full_name}
+                      disabled={Boolean(connecting)}
                       onClick={() => connect({ full_name: r.full_name })}
                     >
                       {connecting === r.full_name ? 'Connecting…' : 'Connect'}
@@ -131,11 +132,11 @@ export default function RepoConnect({ onConnected }) {
             placeholder="https://github.com/owner/repo or owner/repo"
             value={url}
             onChange={e => setUrl(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && url && connect({ url })}
+            onKeyDown={e => e.key === 'Enter' && url.trim() && connect({ url })}
           />
           <button
             className="input-action"
-            disabled={!url || connecting === url}
+            disabled={!url.trim() || Boolean(connecting)}
             onClick={() => connect({ url })}
           >
             {connecting === url ? 'Connecting…' : 'Connect'}

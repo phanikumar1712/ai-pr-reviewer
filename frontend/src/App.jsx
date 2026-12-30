@@ -106,9 +106,9 @@ export default function App() {
                   <h2>Connect a repository</h2>
                 </div>
               </div>
-              <RepoConnect onConnected={() => setRepoRefreshKey((k) => k + 1)} />
+              <RepoConnect refreshKey={repoRefreshKey} onConnected={() => setRepoRefreshKey((k) => k + 1)} />
               <h3 className="repo-section-subtitle">Connected repositories</h3>
-              <RepoList refreshKey={repoRefreshKey} onReviewStart={handleReviewStart} />
+              <RepoList onDisconnected={() => setRepoRefreshKey(k => k + 1)} refreshKey={repoRefreshKey} onReviewStart={handleReviewStart} />
             </div>
           ) : (
             <div className="repo-split-container">

@@ -9,7 +9,7 @@ const STATUS_META = {
   failed: { label: 'Sync failed', cls: 'badge-failed' },
 }
 
-export default function RepoList({ refreshKey, onReviewStart }) {
+export default function RepoList({ refreshKey, onReviewStart, onDisconnected }) {
   const [repos, setRepos] = useState([])
   const [loading, setLoading] = useState(true)
   const [expandedId, setExpandedId] = useState(null)
@@ -52,6 +52,7 @@ export default function RepoList({ refreshKey, onReviewStart }) {
     try {
       await api(`/repos/${id}`, { method: 'DELETE' })
       setRepos(rs => rs.filter(r => r.id !== id))
+      onDisconnected()
       if (expandedId === id) setExpandedId(null)
     } catch (err) {
       alert('Failed to disconnect: ' + err.message)

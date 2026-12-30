@@ -1,3 +1,4 @@
+import FixPatch from './FixPatch'
 import FindingFilters from './FindingFilters'
 import { fileLabels, filterFindings } from '../findings.mjs'
 import { scoreReview } from '../reviewScore.mjs'
@@ -587,6 +588,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
                         {issue.severity.toUpperCase()}
                       </span>
                       <span>Category: {issue.category}</span>
+                      {issue.line && <span>Line {issue.line}</span>}
                     </div>
 
                     <h4 style={{ fontFamily: 'var(--font-headings)', margin: '0 0 10px 0', fontSize: '1.2rem' }}>Problem</h4>
@@ -629,6 +631,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
                       </div>
                     )}
 
+                    <FixPatch issue={issue} path={activeFile.path} />
                     <div className="ai-actions" style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
                       {issue.suggestion_snippet && (
                         <button className="btn primary small" onClick={() => copyToClipboard(issue.suggestion_snippet)}>

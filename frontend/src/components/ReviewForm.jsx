@@ -35,7 +35,7 @@ export default function ReviewForm({ initialValue, onStart, onCancel }) {
           <input type="checkbox" checked={publish} onChange={event => setPublish(event.target.checked)} />
           {' '}Submit the review to GitHub
         </label>
-        <p>{publish ? 'The review can approve this PR or request changes.' : 'Preview only. Nothing will be posted to GitHub.'}</p>
+        <p>{publish ? 'The review can approve or request changes. Signed-in submissions include matched inline comments.' : 'Preview only. Nothing will be posted to GitHub.'}</p>
         <div className="hero-actions">
           <button type="button" className="btn secondary" onClick={onCancel}>Cancel</button>
           <button className="btn primary">{publish ? 'Review and submit' : 'Preview review'}</button>

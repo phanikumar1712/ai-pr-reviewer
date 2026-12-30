@@ -2661,3 +2661,14 @@ button {
 .review-settings textarea { resize: vertical; }
 .review-settings .row { flex-wrap: wrap; }
 .review-settings [role="alert"] { color: var(--error-red); }
+
+.model-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: .8rem;
+  border: 1px solid var(--border-medium);
+  padding: 1rem;
+  border-radius: 12px;
+  min-width: 0;
+}
+.model-choices legend { padding-inline: .4rem; }

@@ -1,3 +1,4 @@
+import AgentModels from './AgentModels'
 import React, { useState } from 'react'
 import { api } from '../api'
 
@@ -52,6 +53,8 @@ export default function ReviewSettings({ repoId }) {
               onChange={event => edit({ rules: event.target.value })} />
           </label>
           <small>{draft.rules.length} / 2000 · Sent to each specialist. Keep secrets out of these rules.</small>
+          <AgentModels config={config} models={draft.models} disabled={busy}
+            onChange={models => edit({ models })} />
           <div className="row">
             <button className="btn primary btn-small" disabled={busy}>Save settings</button>
             <button className="btn secondary btn-small" type="button" disabled={busy}

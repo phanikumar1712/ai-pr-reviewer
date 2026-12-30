@@ -1,3 +1,4 @@
+import ExampleReview from './components/ExampleReview'
 import ReviewHistory from './components/ReviewHistory'
 import React, { useEffect, useState } from 'react'
 import Header from './components/Header'
@@ -78,30 +79,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="hero-visual">
-            <div className="hero-visual-header">
-              <div className="window-dots">
-                <span />
-                <span />
-                <span />
-              </div>
-              <div className="hero-score">Score: 92%</div>
-            </div>
-            <div className="code-panel">
-              <div className="code-line muted">12  | async function handleLogin(req: Request) {'{'}</div>
-              <div className="code-line removed">- 13  |   const user = await db.find(req.body.email);</div>
-              <div className="code-line added">+ 13  |   const user = await db.users.findUnique({'{'}</div>
-              <div className="code-line added">+ 14  |     where: {'{'} email: sanitize(req.body.email) {'}'}</div>
-              <div className="code-line added">+ 15  |   {'}'});</div>
-              <div className="analysis-card">
-                <div className="analysis-pill">Insight</div>
-                <p style={{ margin: 0, fontSize: '0.9rem', lineHeight: 1.5 }}>
-                  Detected possible injection risk in line 13. Use input sanitization and parameterized access.
-                </p>
-              </div>
-              <div className="code-line muted">16  |   if (!user) return unauthorized();</div>
-            </div>
-          </div>
+          <ExampleReview />
         </section>
         <section className="review-section" id="connect-repos">
           {loading ? (

@@ -2129,11 +2129,17 @@ button {
   .hero-title {
     font-size: 2.6rem;
   }
+  .side-nav { display: none; }
+  .dashboard-shell { height: 100dvh; }
+  .topbar { height: auto; flex-wrap: wrap; gap: 12px; padding: 16px; }
+  .topbar-left, .topbar-right, .review-header { flex-wrap: wrap; gap: 8px; }
+  .topbar-bread, .review-tag { overflow-wrap: anywhere; }
   .workspace-area {
     flex-direction: column;
     overflow-y: auto;
   }
   .code-column, .insights-column {
+    flex: none;
     width: 100%;
     overflow-y: visible;
     border: none;
@@ -2167,15 +2173,14 @@ button {
   .input-action {
     width: 100%;
   }
+  .topbar-button { padding: 8px; }
   .topbar {
     flex-direction: column;
-    height: auto;
-    padding: 16px;
-    gap: 12px;
     align-items: flex-start;
   }
   .topbar-right {
     width: 100%;
+    gap: 6px;
     justify-content: space-between;
   }
 }

@@ -80,7 +80,7 @@ async def connect_repo(body: ConnectRepoRequest, user: User = Depends(get_curren
         raise HTTPException(status_code=422, detail="Provide full_name or url")
 
     match = REPO_URL_RE.match(raw.strip())
-    if not match:
+    if not match or match["owner"] in {".", ".."} or match["name"] in {".", ".."}:
         raise HTTPException(status_code=422, detail="Invalid repository URL or name. Expected owner/repo or a GitHub URL.")
     full_name = f"{match.group('owner')}/{match.group('name')}"
 

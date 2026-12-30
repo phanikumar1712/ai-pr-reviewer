@@ -2,16 +2,18 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.venv/
 
-# Environment
+# Local configuration
 .env
+.claude
 
 # Database
 *.db
 *.db-shm
 *.db-wal
+*.db-journal
 
 # Node
 node_modules/
-
-
+/frontend/dist/

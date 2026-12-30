@@ -1,9 +1,31 @@
-AI PR Reviewer - Frontend
+# AI PR Reviewer — Frontend
 
-Quick start
+React 18 + Vite frontend for the AI PR Reviewer backend.
 
-1. cd frontend
-2. npm install
-3. npm run dev
+## Quick start
 
-The app is a minimal React + Vite scaffold with a modern responsive UI. It posts review requests to `/review` on the same host — run the Python backend alongside it or proxy requests accordingly.
+```bash
+cd frontend
+npm install
+npm run dev   # serves on http://127.0.0.1:5173
+```
+
+The Vite dev server is pinned to `127.0.0.1:5173`, and `src/main.jsx` auto-redirects from
+`localhost` to `127.0.0.1`. This makes the app and the FastAPI backend share the same host,
+which is required for the httpOnly session cookie to be sent with API calls (the backend runs
+at `http://127.0.0.1:8000`, see `src/api.js`).
+
+## Key flows
+
+- **GitHub OAuth sign-in** — redirects to `/auth/github/login`, session resolved via `/auth/me` (`src/context/AuthContext.jsx`)
+- **Repo discovery & connection** — `/repos/available` (paginated, searchable) and `POST /repos/connect` (`RepoConnect.jsx`)
+- **Connected repos** — `GET /repos` with sync-status polling while `pending`/`syncing` (`RepoList.jsx`)
+- **PR listing** — `GET /repos/{id}/pulls?state=open` (`PullRequestList.jsx`)
+- **Live review** — SSE `GET /review/stream?pr_url=...` consumed with the browser `EventSource` API; drives the step-tracker, then renders the report (`ReviewDashboard.jsx`)
+- **Follow-up Q&A** — `POST /review/chat` ("Ask Review Assistant", `ReviewDashboard.jsx`)
+
+## Build
+
+```bash
+npm run build   # outputs to dist/
+```

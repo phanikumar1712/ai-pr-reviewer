@@ -16,7 +16,7 @@
 
 ## 📋 Overview
 
-**AI PR Reviewer** is a **AI-powered Pull Request reviewer** that automatically analyzes GitHub PRs across five dimensions: **security, code quality, performance, testing coverage, and architecture**. It combines:
+**AI PR Reviewer** is an **AI-powered pull request reviewer** that automatically analyzes GitHub PRs across five dimensions: **security, code quality, performance, testing coverage, and architecture**. It combines:
 
 - 🤖 **Multi-agent LLM system** — 5 specialist agents + a summary agent, powered by OpenRouter (default model: `deepseek/deepseek-chat-v3-0324` — swap in `app/core/constants.py` for GPT-4, Claude, Gemini, etc.)
 - 🔍 **Static analysis tooling** — Semgrep, Bandit & Pylint wired into the pipeline; ESLint, SpotBugs, Roslyn & SQLFluff runners included behind a language-detecting tool registry
@@ -315,12 +315,16 @@ Visit **http://127.0.0.1:5173** in your browser. (If you open `localhost`, `main
 
 ### Example: Review a PR
 
-Both review endpoints attempt to submit a review to GitHub by default. The following example uses the fallback token and can approve a PR or request changes. Use a test PR you have permission to review.
+In the browser, choose **Quick Review** and enter a GitHub PR URL or `owner/repo #42`. The same form opens from a connected repository. Preview mode is selected by default. Check **Submit the review to GitHub** only if you want the app to approve the PR or request changes. **Export JSON** downloads the report to your device.
+
+Direct API calls retain the original posting default. For a preview, pass `post_to_github=false` in the streaming query or use the JSON body below. A preview still fetches the diff and sends it to the configured model provider.
+
+If a specialist fails, the report lists its name in `failed_agents` and the app skips submission. If all specialists fail, the review stops. A GitHub write failure appears separately in `github_error`.
 
 ```bash
 curl -X POST http://127.0.0.1:8000/review \
   -H "Content-Type: application/json" \
-  -d '{"pr_url": "https://github.com/owner/repo/pull/42"}'
+  -d '{"pr_url": "https://github.com/owner/repo/pull/42", "post_to_github": false}'
 ```
 
 ---

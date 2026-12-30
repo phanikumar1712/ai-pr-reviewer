@@ -24,6 +24,16 @@ at `http://127.0.0.1:8000`, see `src/api.js`).
 - **Live review** — SSE `GET /review/stream?pr_url=...` consumed with the browser `EventSource` API; drives the step-tracker, then renders the report (`ReviewDashboard.jsx`)
 - **Follow-up Q&A** — `POST /review/chat` ("Ask Review Assistant", `ReviewDashboard.jsx`)
 
+## Review controls
+
+**Quick Review** accepts GitHub PR URLs and shorthand such as `owner/repo #42`. A repository selection fills in the same form. The form starts in preview mode each time and sends an explicit `post_to_github` flag to the streaming endpoint.
+
+The dashboard hides the score for incomplete reports. **Export JSON** includes the repository, PR number and report. Treat exported files as source code because findings can include code snippets.
+
+## Tests
+
+Run `npm test` in the frontend directory to check input validation and score calculations with Node’s test runner.
+
 ## Build
 
 ```bash

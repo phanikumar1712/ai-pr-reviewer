@@ -24,7 +24,7 @@ async def load_diff(pr_url, token, context):
         raise ValueError("This revision has been superseded")
     context.head_sha = head
     if context.incremental:
-        baseline = latest_revision(context.user_id, pr_url)
+        baseline = latest_revision(context.user_id, pr_url, context.preferences)
         if baseline:
             delta = await asyncio.to_thread(compare_diff, pr_url, token, baseline, head)
             if delta is not None:

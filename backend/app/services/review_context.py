@@ -19,7 +19,7 @@ class ReviewContext:
 
     def record(self, url, report):
         try:
-            save_report(self.user_id, url, report)
+            save_report(self.user_id, url, report, self.preferences)
         except Exception:
             logger.exception("Could not save review")
             report.history_error = True

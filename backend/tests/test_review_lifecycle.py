@@ -121,3 +121,20 @@ class TestReviewLifecycle(unittest.TestCase):
         other = {"pr_url": "https://github.com/team/other/pull/7", "post_to_github": False}
         self.client.post("/review", json=other)
         self.assertTrue(all("model" not in call.kwargs for call in self.model.await_args_list))
+
+    def test_changed_conventions_force_a_new_full_preview_even_on_same_commit(self):
+        repo = Repository.create(user=User.get(), full_name="team/demo", name="demo",
+                                 owner="team", html_url="url")
+        payload = {**self.payload, "incremental": True}
+        self.assertEqual(self.client.post("/review", json=payload).status_code, 200)
+        path = f"/repos/{repo.id}/settings"
+        self.client.put(path, json={"rules": "New convention"})
+        refreshed = self.client.post("/review", json=payload)
+        self.assertEqual(refreshed.status_code, 200)
+        self.assertIsNone(refreshed.json()["baseline_sha"])
+        self.assertTrue(refreshed.json()["custom_rules"])
+        self.assertNotIn("_settings_key", refreshed.text)
+        self.assertEqual(self.client.post("/review", json=payload).status_code, 409)
+        self.client.delete(path)
+        self.assertEqual(self.client.post("/review", json=payload).status_code, 200)
+        self.post.assert_not_called()

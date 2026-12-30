@@ -1,25 +1,102 @@
-.insights-column { display: grid; gap: 16px; align-content: start; }
-.insights-column > *, .chat > * { min-width: 0; }
-.insights-column .panel { padding: 20px; }
-.insights-column h2 { font-size: 1.08rem; }
-.insights-column h2 + * { margin-top: 12px; }
-.insights-column .bar button { margin-top: 0; }
-.score-widget { display: flex; align-items: center; gap: 15px; color: var(--text-muted); }
-.score-widget h2 { color: var(--text-white); }
-.score-widget strong { font-size: 1.4rem; letter-spacing: -.05em; color: var(--text-white); }
-.score-widget svg { transform: rotate(-90deg); width: 64px; height: 64px; }
-.score-widget circle { fill: none; stroke: var(--border-medium); stroke-width: 7; }
-.score-widget circle + circle { stroke: var(--lime); stroke-linecap: round; }
-.metrics dl { margin: 0; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
-.score-widget + dl { margin-top: 16px; border-top: 1px solid var(--border-medium); padding-top: 16px; }
-.metrics dt { font-size: .8rem; color: var(--text-muted); }
-.metrics dd { margin: 0; font-size: 1.3rem; font-weight: 600; }
-.metrics dl > div:first-child dd { color: var(--error-red); }
-.metrics dl > div:nth-child(2) dd { color: #ffd08c; }
-.risk-card h2 { display: flex; justify-content: space-between; gap: 12px; }
-.risk-card span { text-transform: capitalize; }
-.risk-card[data-level=high] span { color: var(--error-red); }
-.risk-card[data-level=moderate] span { color: #ffd08c; }
-.risk-card[data-level=low] span { color: var(--lime); }
-.risk-card ul { padding-left: 18px; color: var(--text-gray); margin-bottom: 10px; }
-.risk-card details { margin-top: 14px; font-size: .9rem; }
+.insights-column {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+.insights-column > *,
+.chat > * {
+  min-width: 0;
+}
+.insights-column .panel {
+  padding: 20px;
+}
+.insights-column h2 {
+  font-size: 1.08rem;
+}
+.insights-column h2 + * {
+  margin-top: 12px;
+}
+.insights-column .bar button {
+  margin-top: 0;
+}
+.score-widget {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: var(--text-muted);
+}
+.score-widget h2 {
+  color: var(--text-white);
+}
+.score-widget strong {
+  font-size: 1.4rem;
+  letter-spacing: -0.05em;
+  color: var(--text-white);
+}
+.score-widget svg {
+  transform: rotate(-90deg);
+  width: 64px;
+  height: 64px;
+}
+.score-widget circle {
+  fill: none;
+  stroke: var(--border-medium);
+  stroke-width: 7;
+}
+.score-widget circle + circle {
+  stroke: var(--lime);
+  stroke-linecap: round;
+}
+.metrics dl {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+}
+.score-widget + dl {
+  margin-top: 16px;
+  border-top: 1px solid var(--border-medium);
+  padding-top: 16px;
+}
+.metrics dt {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.metrics dd {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+.metrics dl > div:first-child dd {
+  color: var(--error-red);
+}
+.metrics dl > div:nth-child(2) dd {
+  color: #ffd08c;
+}
+.risk-card h2 {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.risk-card span {
+  text-transform: capitalize;
+}
+.risk-card[data-level='high'] span {
+  color: var(--error-red);
+}
+.risk-card[data-level='moderate'] span {
+  color: #ffd08c;
+}
+.risk-card[data-level='low'] span {
+  color: var(--lime);
+}
+.risk-card ul {
+  padding-left: 18px;
+  color: var(--text-gray);
+  margin-bottom: 10px;
+}
+.risk-card details {
+  margin-top: 14px;
+  font-size: 0.9rem;
+}

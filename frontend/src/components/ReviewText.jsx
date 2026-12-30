@@ -15,14 +15,27 @@ export default function ReviewText({ text }) {
       {text.split(/(```[\s\S]*?```)/g).map((block, index) => {
         if (block.startsWith('```') && block.endsWith('```')) {
           const code = block.slice(3, -3).replace(/^[\w+#.-]*\r?\n/, '')
-          return <pre key={index} tabIndex={0}><code>{code}</code></pre>
+          return (
+            <pre key={index} tabIndex={0}>
+              <code>{code}</code>
+            </pre>
+          )
         }
-        return <div key={index}>{block.split('\n').map((line, i) => {
-          if (/^#{1,6} /.test(line)) return <strong key={i}>{inline(line.replace(/^#+ /, ''))}</strong>
-          if (/^[-*•] /.test(line)) return <div className="bullet-line" key={i}>{inline(line.slice(2))}</div>
-          if (!line) return null
-          return <p key={i}>{inline(line)}</p>
-        })}</div>
+        return (
+          <div key={index}>
+            {block.split('\n').map((line, i) => {
+              if (/^#{1,6} /.test(line)) return <strong key={i}>{inline(line.replace(/^#+ /, ''))}</strong>
+              if (/^[-*•] /.test(line))
+                return (
+                  <div className="bullet-line" key={i}>
+                    {inline(line.slice(2))}
+                  </div>
+                )
+              if (!line) return null
+              return <p key={i}>{inline(line)}</p>
+            })}
+          </div>
+        )
       })}
     </div>
   )

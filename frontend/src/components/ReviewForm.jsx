@@ -33,28 +33,58 @@ export default function ReviewForm({ signedIn, initialValue, onStart, onCancel }
         <h2 id="review-title">Review a pull request</h2>
         <label>
           GitHub PR link or owner/repo #123
-          <input ref={field} type="text" required value={input} aria-describedby={invalid ? "input-error" : undefined} aria-invalid={invalid}
+          <input
+            ref={field}
+            type="text"
+            required
+            value={input}
+            aria-describedby={invalid ? 'input-error' : undefined}
+            aria-invalid={invalid}
             placeholder="https://github.com/owner/repo/pull/123"
-            onChange={event => { setInput(event.target.value); setInvalid(false); setPublish(false) }} />
+            onChange={(event) => {
+              setInput(event.target.value)
+              setInvalid(false)
+              setPublish(false)
+            }}
+          />
         </label>
-        {invalid && <p id="input-error" role="alert">Enter a GitHub pull request URL or a repository and positive PR number.</p>}
+        {invalid && (
+          <p id="input-error" role="alert">
+            Enter a GitHub pull request URL or a repository and positive PR number.
+          </p>
+        )}
         {signedIn && (
           <label>
-            <input type="checkbox" checked={incremental} onChange={event => {
-              setIncremental(event.target.checked)
-              setPublish(false)
-            }} />
-            {' '}Review changes since my last complete review
+            <input
+              type="checkbox"
+              checked={incremental}
+              onChange={(event) => {
+                setIncremental(event.target.checked)
+                setPublish(false)
+              }}
+            />{' '}
+            Review changes since my last complete review
           </label>
         )}
         {incremental && <p>Preview only. Without a comparable revision, the full PR will be reviewed.</p>}
         <label>
-          <input type="checkbox" disabled={incremental} checked={publish} onChange={event => setPublish(event.target.checked)} />
-          {' '}Submit the review to GitHub
+          <input
+            type="checkbox"
+            disabled={incremental}
+            checked={publish}
+            onChange={(event) => setPublish(event.target.checked)}
+          />{' '}
+          Submit the review to GitHub
         </label>
-        <p className={publish ? "publish-note" : "muted-text"} aria-live="polite">{publish ? 'The review can approve or request changes. Signed-in submissions include matched inline comments.' : 'Preview only. Nothing will be posted to GitHub.'}</p>
+        <p className={publish ? 'publish-note' : 'muted-text'} aria-live="polite">
+          {publish
+            ? 'The review can approve or request changes. Signed-in submissions include matched inline comments.'
+            : 'Preview only. Nothing will be posted to GitHub.'}
+        </p>
         <div className="row">
-          <button type="button" className="btn secondary" onClick={onCancel}>Cancel</button>
+          <button type="button" className="btn secondary" onClick={onCancel}>
+            Cancel
+          </button>
           <button className="btn primary">{publish ? 'Review and submit' : 'Preview review'}</button>
         </div>
       </form>

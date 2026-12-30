@@ -31,7 +31,7 @@ export default function RepoList({ refreshKey, onReviewStart, onDisconnected }) 
         if (signal.aborted) return
         setError('')
         setRepos(data.repos)
-        if (data.repos.some(repo => ['pending', 'syncing'].includes(repo.sync_status))) {
+        if (data.repos.some((repo) => ['pending', 'syncing'].includes(repo.sync_status))) {
           timer = setTimeout(refresh, 2000)
         }
       } catch (err) {
@@ -48,12 +48,15 @@ export default function RepoList({ refreshKey, onReviewStart, onDisconnected }) 
   }, [refreshKey, retry])
 
   const disconnect = async ({ id, full_name }) => {
-    if (!window.confirm('Disconnect ' + full_name + '? This also removes its settings and automatic reviews.')) return
+    if (
+      !window.confirm('Disconnect ' + full_name + '? This also removes its settings and automatic reviews.')
+    )
+      return
     setDisconnecting(id)
     setDisconnectError(null)
     try {
       await api(`/repos/${id}`, { method: 'DELETE' })
-      setRepos(rs => rs.filter(r => r.id !== id))
+      setRepos((rs) => rs.filter((r) => r.id !== id))
       onDisconnected()
       if (expandedId === id) setExpandedId(null)
     } catch (err) {
@@ -64,22 +67,28 @@ export default function RepoList({ refreshKey, onReviewStart, onDisconnected }) 
   }
 
   if (loading) return <p className="muted-text">Loading connected repositories…</p>
-  if (error) return (
-    <div role="alert" className="error-banner">
-      Could not load repositories. {error}
-      <button className="btn secondary btn-small" onClick={() => setRetry(n => n + 1)}>Retry</button>
-    </div>
-  )
-  if (repos.length === 0) return <p className="muted-text">No repositories connected yet. Connect one above to get started.</p>
+  if (error)
+    return (
+      <div role="alert" className="error-banner">
+        Could not load repositories. {error}
+        <button className="btn secondary btn-small" onClick={() => setRetry((n) => n + 1)}>
+          Retry
+        </button>
+      </div>
+    )
+  if (repos.length === 0)
+    return <p className="muted-text">No repositories connected yet. Connect one above to get started.</p>
 
   return (
     <ul className="repo-list">
-      {repos.map(repo => {
+      {repos.map((repo) => {
         const meta = STATUS_META[repo.sync_status] || STATUS_META.pending
         const expanded = expandedId === repo.id
         return (
           <li key={repo.id} className="repo-card panel">
-            <button type="button" aria-expanded={expanded}
+            <button
+              type="button"
+              aria-expanded={expanded}
               className="repo-card-main"
               onClick={() => setExpandedId(expanded ? null : repo.id)}
             >
@@ -90,9 +99,19 @@ export default function RepoList({ refreshKey, onReviewStart, onDisconnected }) 
             </button>
             <div className="repo-card-meta">
               {repo.language && <span>{repo.language}</span>}
-              <span><Star aria-label="Stars" /> {repo.stars}</span>
-              {repo.sync_status === 'synced' && <span>{repo.open_prs} open PR{repo.open_prs === 1 ? '' : 's'}</span>}
-              {repo.private && <span><Lock /> Private</span>}
+              <span>
+                <Star aria-label="Stars" /> {repo.stars}
+              </span>
+              {repo.sync_status === 'synced' && (
+                <span>
+                  {repo.open_prs} open PR{repo.open_prs === 1 ? '' : 's'}
+                </span>
+              )}
+              {repo.private && (
+                <span>
+                  <Lock /> Private
+                </span>
+              )}
             </div>
             {repo.description && <p className="repo-card-desc">{repo.description}</p>}
 
@@ -109,7 +128,11 @@ export default function RepoList({ refreshKey, onReviewStart, onDisconnected }) 
               <a className="btn secondary btn-small" href={repo.html_url} target="_blank" rel="noreferrer">
                 View on GitHub
               </a>
-              <button className="btn secondary btn-small" disabled={disconnecting !== null} onClick={() => disconnect(repo)}>
+              <button
+                className="btn secondary btn-small"
+                disabled={disconnecting !== null}
+                onClick={() => disconnect(repo)}
+              >
                 {disconnecting === repo.id ? 'Disconnecting…' : 'Disconnect'}
               </button>
               {disconnectError?.id === repo.id && <p role="alert">{disconnectError.message}</p>}

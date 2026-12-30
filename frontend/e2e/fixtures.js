@@ -7,13 +7,13 @@ export async function mockApi(page, handlers = {}) {
     'Access-Control-Allow-Headers': 'content-type',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE',
   }
-  await page.route('http://127.0.0.1:8000/**', async route => {
+  await page.route('http://127.0.0.1:8000/**', async (route) => {
     const request = route.request()
     const url = new URL(request.url())
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
     const handler = handlers[url.pathname]
     if (!handler) return route.fulfill({ headers, status: 404, json: { detail: 'No fixture' } })
-    return route.fulfill({ headers, ...await handler(request, url) })
+    return route.fulfill({ headers, ...(await handler(request, url)) })
   })
 }
 

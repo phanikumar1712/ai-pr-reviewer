@@ -28,21 +28,36 @@ test('one preview request, accurate partial results and chat retry', async ({ pa
   const report = {
     failed_agents: ['testing'],
     summary: 'First paragraph\n- A point\nAnother paragraph',
-    files_with_issues: [{
-      path: 'src/main.js',
-      issue_count: 1,
-      issues: [{ severity: 'HIGH', category: 'QUALITY', problem: 'Missing check', recommendation: 'Validate', patch: 'source' }],
-    }],
+    files_with_issues: [
+      {
+        path: 'src/main.js',
+        issue_count: 1,
+        issues: [
+          {
+            severity: 'HIGH',
+            category: 'QUALITY',
+            problem: 'Missing check',
+            recommendation: 'Validate',
+            patch: 'source',
+          },
+        ],
+      },
+    ],
   }
   await mockApi(page, {
     '/auth/me': () => ({ status: 401, json: {} }),
     '/review/stream': (_, url) => {
       submissions.push(url.searchParams.get('post_to_github'))
-      return { contentType: 'text/event-stream', body: 'event: complete\ndata: ' + JSON.stringify(report) + '\n\n' }
+      return {
+        contentType: 'text/event-stream',
+        body: 'event: complete\ndata: ' + JSON.stringify(report) + '\n\n',
+      }
     },
-    '/review/chat': request => {
+    '/review/chat': (request) => {
       chats.push(request.postDataJSON())
-      return chats.length === 1 ? { status: 503, json: { detail: 'Offline' } } : { json: { response: 'Retry worked' } }
+      return chats.length === 1
+        ? { status: 503, json: { detail: 'Offline' } }
+        : { json: { response: 'Retry worked' } }
     },
   })
   await page.goto('/')

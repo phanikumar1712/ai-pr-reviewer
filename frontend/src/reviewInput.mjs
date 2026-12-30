@@ -1,4 +1,5 @@
-const link = /^https:\/\/github\.com\/([\w-]+\/[\w.-]+)\/pull\/([1-9]\d*)(?:\/files|\/commits|\/checks)?\/?(?:[?#]\S*)?$/
+const link =
+  /^https:\/\/github\.com\/([\w-]+\/[\w.-]+)\/pull\/([1-9]\d*)(?:\/files|\/commits|\/checks)?\/?(?:[?#]\S*)?$/
 const short = /^(?:https:\/\/github\.com\/)?([\w-]+\/[\w.-]+)\/?\s+#?([1-9]\d*)$/
 
 export function parseReviewInput(input) {

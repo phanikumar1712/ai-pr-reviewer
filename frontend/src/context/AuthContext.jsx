@@ -13,11 +13,16 @@ export function AuthProvider({ children }) {
     const controller = new AbortController()
     const { signal } = controller
     api('/auth/me', { signal })
-      .then(account => { if (!signal.aborted) setUser(account) })
-      .catch(err => {
-        if (!signal.aborted && err.status !== 401) setError('Could not check your GitHub session. Reload to try again.')
+      .then((account) => {
+        if (!signal.aborted) setUser(account)
       })
-      .finally(() => { if (!signal.aborted) setLoading(false) })
+      .catch((err) => {
+        if (!signal.aborted && err.status !== 401)
+          setError('Could not check your GitHub session. Reload to try again.')
+      })
+      .finally(() => {
+        if (!signal.aborted) setLoading(false)
+      })
     return () => controller.abort()
   }, [])
 

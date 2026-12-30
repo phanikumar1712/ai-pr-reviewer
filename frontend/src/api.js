@@ -14,9 +14,14 @@ export async function api(path, options = {}) {
     try {
       const body = await res.json()
       detail = Array.isArray(body.detail)
-        ? body.detail.map(item => item.msg).filter(Boolean).join(' · ') || detail
+        ? body.detail
+            .map((item) => item.msg)
+            .filter(Boolean)
+            .join(' · ') || detail
         : body.detail || detail
-    } catch (_) { /* non-JSON error body */ }
+    } catch (_) {
+      /* non-JSON error body */
+    }
     const err = new Error(detail)
     err.status = res.status
     throw err

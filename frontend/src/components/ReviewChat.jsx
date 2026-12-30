@@ -29,7 +29,9 @@ export default function ReviewChat({ files }) {
     setMessages([...messages, question])
     setInput('')
     try {
-      const issues = files.flatMap(file => file.issues.map(({ patch, ...issue }) => ({ ...issue, file: file.path })))
+      const issues = files.flatMap((file) =>
+        file.issues.map(({ patch, ...issue }) => ({ ...issue, file: file.path })),
+      )
       const data = await api('/review/chat', {
         method: 'POST',
         signal: controller.signal,
@@ -49,16 +51,29 @@ export default function ReviewChat({ files }) {
   }
 
   return (
-    <section className="chat panel" data-expanded={expanded} onKeyDown={event => {
-      if (event.key === 'Escape') setExpanded(false)
-    }}>
+    <section
+      className="chat panel"
+      data-expanded={expanded}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') setExpanded(false)
+      }}
+    >
       <div className="bar">
-        <h2><Sparkles /> Review assistant</h2>
-        <button aria-label={expanded ? 'Collapse chat' : 'Expand chat'} aria-expanded={expanded}
-          onClick={() => setExpanded(!expanded)}>{expanded ? <Minimize2 /> : <Maximize2 />}</button>
+        <h2>
+          <Sparkles /> Review assistant
+        </h2>
+        <button
+          aria-label={expanded ? 'Collapse chat' : 'Expand chat'}
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? <Minimize2 /> : <Maximize2 />}
+        </button>
       </div>
       <div className="chat-log" role="log" ref={log} aria-label="Review conversation" tabIndex={0}>
-        {!messages.length && <p className="muted-text">Ask about a finding, a suggested fix, or how to test it.</p>}
+        {!messages.length && (
+          <p className="muted-text">Ask about a finding, a suggested fix, or how to test it.</p>
+        )}
         {messages.map((msg, index) => (
           <article data-sender={msg.sender} key={index}>
             <strong>{msg.sender === 'user' ? 'You' : 'Assistant'}</strong>
@@ -69,12 +84,20 @@ export default function ReviewChat({ files }) {
         {error && <p role="alert">{error}</p>}
       </div>
       <form onSubmit={send}>
-        <textarea value={input} readOnly={busy} rows={2} aria-label="Question for review assistant"
-          placeholder="Ask about this PR…" onChange={event => setInput(event.target.value)}
-          onKeyDown={event => {
+        <textarea
+          value={input}
+          readOnly={busy}
+          rows={2}
+          aria-label="Question for review assistant"
+          placeholder="Ask about this PR…"
+          onChange={(event) => setInput(event.target.value)}
+          onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) send(event)
-          }} />
-        <button className="btn primary" aria-label="Send question" disabled={busy || !input.trim()}><Send /></button>
+          }}
+        />
+        <button className="btn primary" aria-label="Send question" disabled={busy || !input.trim()}>
+          <Send />
+        </button>
       </form>
     </section>
   )

@@ -8,5 +8,9 @@ export default function ReportDownload({ repo, prNumber, report }) {
     downloadText(repo.replace('/', '-') + '-pr-' + prNumber + '.json', json, 'application/json')
   }
 
-  return <button className="btn btn-small" onClick={download}><Download /> Export JSON</button>
+  return (
+    <button className="btn btn-small" onClick={download}>
+      <Download /> Export JSON
+    </button>
+  )
 }

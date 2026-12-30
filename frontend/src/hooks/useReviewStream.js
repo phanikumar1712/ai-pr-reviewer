@@ -2,7 +2,13 @@ import { useEffect, useState } from 'react'
 import { API_BASE } from '../api'
 import { startProgress, updateProgress } from '../reviewProgress.mjs'
 
-export default function useReviewStream({ repo, prNumber, publish = false, incremental = false, reviewData }) {
+export default function useReviewStream({
+  repo,
+  prNumber,
+  publish = false,
+  incremental = false,
+  reviewData,
+}) {
   const [status, setStatus] = useState(() => startProgress(publish))
   const [result, setResult] = useState({ report: reviewData })
 
@@ -30,13 +36,15 @@ export default function useReviewStream({ repo, prNumber, publish = false, incre
       if (closed) return
       stream = new EventSource(API_BASE + '/review/stream?' + query, { withCredentials: true })
       for (const type of ['step', 'agent_done', 'agent_failed']) {
-        stream.addEventListener(type, event => {
-          if (!closed) setStatus(prev => updateProgress(prev, event))
+        stream.addEventListener(type, (event) => {
+          if (!closed) setStatus((prev) => updateProgress(prev, event))
         })
       }
-      stream.addEventListener('unchanged', event => finish({ unchanged: event.data }))
-      stream.addEventListener('error', event => finish({ error: event.data || 'Connection to the review stream was lost.' }))
-      stream.addEventListener('complete', event => {
+      stream.addEventListener('unchanged', (event) => finish({ unchanged: event.data }))
+      stream.addEventListener('error', (event) =>
+        finish({ error: event.data || 'Connection to the review stream was lost.' }),
+      )
+      stream.addEventListener('complete', (event) => {
         try {
           const report = JSON.parse(event.data)
           if (!Array.isArray(report?.files_with_issues)) throw new Error('Invalid report')

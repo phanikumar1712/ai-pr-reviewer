@@ -12,7 +12,7 @@ export default function App() {
   const { user, loading, error, login } = useAuth()
   const [repoRefreshKey, setRepoRefreshKey] = useState(0)
   const [activeReview, setActiveReview] = useState(null)
-  const refreshRepos = () => setRepoRefreshKey(k => k + 1)
+  const refreshRepos = () => setRepoRefreshKey((k) => k + 1)
 
   const [authFailed, setAuthFailed] = useState(false)
   const [reviewInput, setReviewInput] = useState(null)
@@ -50,19 +50,34 @@ export default function App() {
   return (
     <div className="app-root">
       <Header />
-      {(error || authFailed) && <div role="alert" className="container error-banner">
-        {error || 'GitHub sign-in failed. Please try again.'}
-      </div>}
+      {(error || authFailed) && (
+        <div role="alert" className="container error-banner">
+          {error || 'GitHub sign-in failed. Please try again.'}
+        </div>
+      )}
       {reviewInput !== null && (
-        <ReviewForm signedIn={Boolean(user)} initialValue={reviewInput} onCancel={() => setReviewInput(null)}
-          onStart={target => { setReviewInput(null); setActiveReview(target) }} />
+        <ReviewForm
+          signedIn={Boolean(user)}
+          initialValue={reviewInput}
+          onCancel={() => setReviewInput(null)}
+          onStart={(target) => {
+            setReviewInput(null)
+            setActiveReview(target)
+          }}
+        />
       )}
       <main id="main">
-        {loading ? <p className="container" role="status">Checking session…</p> : user ? (
+        {loading ? (
+          <p className="container" role="status">
+            Checking session…
+          </p>
+        ) : user ? (
           <div className="container workspace">
             <div className="bar">
               <h1>Repositories</h1>
-              <button className="btn primary" onClick={() => setReviewInput('')}>Quick Review</button>
+              <button className="btn primary" onClick={() => setReviewInput('')}>
+                Quick Review
+              </button>
             </div>
             <section id="connect-repos" className="panel">
               <h2>Connect a repository</h2>
@@ -70,7 +85,11 @@ export default function App() {
             </section>
             <section>
               <h2>Connected repositories</h2>
-              <RepoList onDisconnected={refreshRepos} refreshKey={repoRefreshKey} onReviewStart={handleReviewStart} />
+              <RepoList
+                onDisconnected={refreshRepos}
+                refreshKey={repoRefreshKey}
+                onReviewStart={handleReviewStart}
+              />
             </section>
             <ReviewHistory onOpen={setActiveReview} />
           </div>

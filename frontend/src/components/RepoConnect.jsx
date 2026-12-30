@@ -25,18 +25,20 @@ export default function RepoConnect({ onConnected, refreshKey }) {
     setLoadError('')
     const params = new URLSearchParams({ page, search: query })
     api('/repos/available?' + params, { signal })
-      .then(data => {
+      .then((data) => {
         if (signal.aborted) return
         setRepos(data.repos)
         setHasNext(data.has_next)
       })
-      .catch(err => {
+      .catch((err) => {
         if (signal.aborted) return
         setRepos([])
         setHasNext(false)
         setLoadError(err.message)
       })
-      .finally(() => { if (!signal.aborted) setLoading(false) })
+      .finally(() => {
+        if (!signal.aborted) setLoading(false)
+      })
     return () => controller.abort()
   }, [page, query, refreshKey, retry, tab])
 
@@ -56,7 +58,7 @@ export default function RepoConnect({ onConnected, refreshKey }) {
         body: JSON.stringify(payload),
       })
       setUrl('')
-      setRepos(rs => rs.map(r => r.full_name === data.repo.full_name ? { ...r, connected: true } : r))
+      setRepos((rs) => rs.map((r) => (r.full_name === data.repo.full_name ? { ...r, connected: true } : r)))
       onConnected && onConnected(data.repo)
     } catch (err) {
       setError(err.message)
@@ -68,15 +70,33 @@ export default function RepoConnect({ onConnected, refreshKey }) {
   return (
     <div className="repo-connect">
       <div className="row">
-        <button aria-pressed={tab === 'list'} className={`btn toggle ${tab === 'list' ? 'active' : ''}`} onClick={() => { setTab('list'); setError('') }}>
+        <button
+          aria-pressed={tab === 'list'}
+          className={`btn toggle ${tab === 'list' ? 'active' : ''}`}
+          onClick={() => {
+            setTab('list')
+            setError('')
+          }}
+        >
           My repositories
         </button>
-        <button aria-pressed={tab === 'url'} className={`btn toggle ${tab === 'url' ? 'active' : ''}`} onClick={() => { setTab('url'); setError('') }}>
+        <button
+          aria-pressed={tab === 'url'}
+          className={`btn toggle ${tab === 'url' ? 'active' : ''}`}
+          onClick={() => {
+            setTab('url')
+            setError('')
+          }}
+        >
           Paste a URL
         </button>
       </div>
 
-      {error && <div role="alert" className="error-banner">{error}</div>}
+      {error && (
+        <div role="alert" className="error-banner">
+          {error}
+        </div>
+      )}
 
       {tab === 'list' && (
         <div className="repo-picker">
@@ -86,24 +106,32 @@ export default function RepoConnect({ onConnected, refreshKey }) {
               placeholder="Filter each page…"
               maxLength={100}
               value={search}
-              onChange={e => setSearch(e.target.value)}
+              onChange={(e) => setSearch(e.target.value)}
             />
-            <button className="input-action" type="submit">Filter</button>
+            <button className="input-action" type="submit">
+              Filter
+            </button>
           </form>
 
-          {loadError && <div className="bar" role="alert">{loadError}
-            <button className="btn secondary btn-small" onClick={() => setRetry(n => n + 1)}>Retry</button>
-          </div>}
+          {loadError && (
+            <div className="bar" role="alert">
+              {loadError}
+              <button className="btn secondary btn-small" onClick={() => setRetry((n) => n + 1)}>
+                Retry
+              </button>
+            </div>
+          )}
           {loading ? (
             <p className="muted-text">Loading repositories…</p>
           ) : (
             <ul className="repo-options">
-              {repos.map(r => (
+              {repos.map((r) => (
                 <li key={r.full_name} className="repo-option">
                   <div className="repo-option-info">
                     <span className="repo-option-name">{r.full_name}</span>
                     <span className="repo-option-meta">
-                      {r.private ? '🔒 private' : 'public'}{r.language ? ` · ${r.language}` : ''}
+                      {r.private ? '🔒 private' : 'public'}
+                      {r.language ? ` · ${r.language}` : ''}
                     </span>
                   </div>
                   {r.connected ? (
@@ -123,26 +151,31 @@ export default function RepoConnect({ onConnected, refreshKey }) {
             </ul>
           )}
 
-          <Pagination label="Repository pages" page={page} hasNext={hasNext} disabled={loading} onPage={setPage} />
+          <Pagination
+            label="Repository pages"
+            page={page}
+            hasNext={hasNext}
+            disabled={loading}
+            onPage={setPage}
+          />
         </div>
       )}
 
       {tab === 'url' && (
-        <form className="input-group" onSubmit={event => {
-          event.preventDefault()
-          if (url.trim()) connect({ url: url.trim() })
-        }}>
+        <form
+          className="input-group"
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (url.trim()) connect({ url: url.trim() })
+          }}
+        >
           <input
             aria-label="GitHub repository URL or owner/repo"
             placeholder="https://github.com/owner/repo or owner/repo"
             value={url}
-            onChange={e => setUrl(e.target.value)}
+            onChange={(e) => setUrl(e.target.value)}
           />
-          <button
-            className="input-action"
-            disabled={!url.trim() || Boolean(connecting)}
-            type="submit"
-          >
+          <button className="input-action" disabled={!url.trim() || Boolean(connecting)} type="submit">
             {connecting ? 'Connecting…' : 'Connect'}
           </button>
         </form>

@@ -33,21 +33,36 @@ export default function ReviewDashboard({ onReset, ...target }) {
     <>
       <header className="site-header">
         <div className="container bar">
-          <button onClick={onReset} aria-label="Back to repositories"><Brand /></button>
+          <button onClick={onReset} aria-label="Back to repositories">
+            <Brand />
+          </button>
           {report && (
             <div className="row topbar-right">
               <ReportDownload repo={repo} prNumber={prNumber} report={report} />
-              <button className="btn btn-small" disabled={!report.summary} onClick={() => copy(report.summary)}>
+              <button
+                className="btn btn-small"
+                disabled={!report.summary}
+                onClick={() => copy(report.summary)}
+              >
                 <Copy /> Copy Summary
               </button>
-              <button className="btn primary btn-small" onClick={onReset}><X /> Close Report</button>
+              <button className="btn primary btn-small" onClick={onReset}>
+                <X /> Close Report
+              </button>
             </div>
           )}
         </div>
       </header>
       <main className="container dashboard">
         {!report ? (
-          <ReviewProgress repo={repo} prNumber={prNumber} status={status} error={error} unchanged={unchanged} onReset={onReset} />
+          <ReviewProgress
+            repo={repo}
+            prNumber={prNumber}
+            status={status}
+            error={error}
+            unchanged={unchanged}
+            onReset={onReset}
+          />
         ) : (
           <>
             <ReviewOverview repo={repo} prNumber={prNumber} report={report} incomplete={incomplete} />
@@ -60,7 +75,11 @@ export default function ReviewDashboard({ onReset, ...target }) {
             </div>
           </>
         )}
-        {notice && <div className="copy-status panel" role="status">{notice}</div>}
+        {notice && (
+          <div className="copy-status panel" role="status">
+            {notice}
+          </div>
+        )}
       </main>
     </>
   )

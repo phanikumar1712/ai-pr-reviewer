@@ -13,10 +13,12 @@ test('account keyboard access, PR pages and saved review settings', async ({ pag
     '/repos/1/pulls': (_, url) => {
       const number = Number(url.searchParams.get('page'))
       const state = url.searchParams.get('state')
-      const pulls = [{ number, state, title: state + ' example', head: 'feat/' + 'x'.repeat(70), base: 'main' }]
+      const pulls = [
+        { number, state, title: state + ' example', head: 'feat/' + 'x'.repeat(70), base: 'main' },
+      ]
       return { json: { pulls, has_next: number === 1 } }
     },
-    '/repos/1/settings': request => {
+    '/repos/1/settings': (request) => {
       if (request.method() === 'PUT') preferences = request.postDataJSON()
       if (request.method() === 'DELETE') preferences = { rules: '', models: {} }
       return { json: { agents: ['testing'], available_models: ['default', 'alternate'], preferences } }
@@ -43,7 +45,7 @@ test('account keyboard access, PR pages and saved review settings', async ({ pag
   await expect(page.getByText('Review settings saved.')).toBeVisible()
   expect(preferences).toEqual({ rules: 'Check migrations', models: { testing: 'alternate' } })
   await checkWidth(page)
-  page.once('dialog', dialog => dialog.accept())
+  page.once('dialog', (dialog) => dialog.accept())
   await button(page, 'Reset defaults').click()
   await expect(page.getByText('Default settings restored.')).toBeVisible()
   await expect(page.getByLabel('Repository rules')).toHaveValue('')

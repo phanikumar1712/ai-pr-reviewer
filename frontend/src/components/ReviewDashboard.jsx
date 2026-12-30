@@ -252,9 +252,10 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
   };
 
   // Handle Ask AI interaction using the real backend /review/chat endpoint
+  const asking = chatMessages.some(message => message.loading)
   const handleAskSubmit = async (e) => {
     e.preventDefault()
-    if (!askInput.trim()) return
+    if (asking || !askInput.trim()) return
 
     const userMsg = askInput.trim()
     setChatMessages((prev) => [...prev, { sender: 'user', text: userMsg }])
@@ -264,7 +265,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
     setChatMessages((prev) => [...prev, { sender: 'ai', text: 'Thinking...', loading: true }])
 
     // Build chat history matching the format expected by the backend
-    const history = chatMessages.map(msg => ({ sender: msg.sender, text: msg.text }))
+    const history = chatMessages.filter(msg => !msg.error).map(msg => ({ sender: msg.sender, text: msg.text }))
 
     // Flatten all issues from files to pass as context
     const flatIssues = []
@@ -303,7 +304,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
     } catch (err) {
       setChatMessages((prev) => {
         const filtered = prev.filter(msg => !msg.loading)
-        return [...filtered, { sender: 'ai', text: `Error: ${err.message}` }]
+        return [...filtered, { sender: 'ai', error: true, text: `Error: ${err.message}` }]
       })
     }
   }
@@ -765,18 +766,19 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
 
               <form onSubmit={handleAskSubmit} className="ask-input">
                 <textarea
+                  aria-label="Question for review assistant"
                   placeholder="Ask a question about this PR..."
                   rows="2"
                   value={askInput}
                   onChange={(e) => setAskInput(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
+                    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                       e.preventDefault()
                       handleAskSubmit(e)
                     }
                   }}
                 />
-                <button type="submit" className="action-btn">
+                <button type="submit" aria-label="Send question" disabled={asking || !askInput.trim()} className="action-btn">
                   <span className="material-symbols-outlined">send</span>
                 </button>
               </form>

@@ -115,6 +115,13 @@ async def receive(repo_id: int, request: Request, tasks: BackgroundTasks):
     try:
         run = HookRun.create(hook=hook, number=number, head=head)
     except IntegrityError:
-        return {"status": "duplicate"}
+        # A GitHub redelivery may retry a failed run, but never a completed one.
+        updated = HookRun.update(status="queued").where(
+            HookRun.hook == hook, HookRun.number == number,
+            HookRun.head == head, HookRun.status == "failed",
+        ).execute()
+        if not updated:
+            return {"status": "duplicate"}
+        run = HookRun.get(hook=hook, number=number, head=head)
     tasks.add_task(run_preview, run.id, head, hook.secret)
     return {"status": "queued"}

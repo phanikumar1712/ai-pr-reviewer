@@ -71,3 +71,20 @@ class TestHooks(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(HTTPException) as error:
             await self.deliver()
         self.assertEqual(error.exception.status_code, 404)
+
+    async def test_failed_revision_can_be_redelivered_once(self):
+        self.assertEqual(await self.deliver(), "queued")
+        HookRun.update(status="failed").execute()
+        self.tasks = BackgroundTasks()
+        self.assertEqual(await self.deliver(), "queued")
+        self.assertEqual(await self.deliver(), "duplicate")
+        self.assertEqual(len(self.tasks.tasks), 1)
+        self.assertEqual(HookRun.select().count(), 1)
+
+    async def test_another_account_cannot_read_or_disable_automation(self):
+        other = User.create(github_id=2, login="guest", access_token_encrypted="fixture")
+        for action in (hooks.settings, hooks.disable, hooks.enable):
+            with self.assertRaises(HTTPException) as error:
+                action(self.repo.id, other)
+            self.assertEqual(error.exception.status_code, 404)
+        self.assertTrue(hooks.settings(self.repo.id, self.user)["enabled"])

@@ -32,3 +32,9 @@
   .pagination { gap: 6px; }
   .pagination svg { display: none; }
 }
+#history h2 { margin: 0 auto 0 0; }
+.history-item { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 18px; }
+.history-item > .row:first-child { display: grid; gap: 4px; margin-right: auto; }
+.history-item, .history-item time { font-size: .87rem; }
+.history-name { font-size: 1rem; overflow-wrap: anywhere; }
+.destructive:hover { color: var(--error-red); }

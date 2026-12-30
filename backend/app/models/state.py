@@ -10,6 +10,8 @@ class PRState(TypedDict):
 
     diff: str
 
+    incremental: bool
+
     parsed_files: list
 
     security_issues: List[Issue]

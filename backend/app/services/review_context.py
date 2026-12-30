@@ -8,6 +8,7 @@ from app.services.history import save_report
 @dataclass
 class ReviewContext:
     user_id: int
+    incremental: bool = False
     source: str = "manual"
     head_sha: str | None = None
     baseline_sha: str | None = None
@@ -23,9 +24,8 @@ class ReviewContext:
             report.history_error = True
 
 
-def finalize(report, context, url, diff, submitted):
+def finalize(report, context, url, diff):
     report.truncated = len(diff) > MAX_DIFF_LENGTH
-    report.submitted = submitted
     if context:
         context.record(url, report)
     return report

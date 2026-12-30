@@ -4,6 +4,7 @@ from typing import Annotated, List, Dict
 from sse_starlette.sse import EventSourceResponse
 
 from app.core.logging import logger
+from app.github.revisions import UnchangedRevision
 from app.db.models import User
 from app.models.request_models import PullRequestUrl, ReviewRequest
 from app.models.response_models import ReviewResponse
@@ -22,17 +23,25 @@ class ChatRequest(BaseModel):
     issues: List[Dict] = Field(default_factory=list)
 
 
+def review_options(user, incremental):
+    if incremental and not user:
+        raise HTTPException(401, "Sign in to compare with review history")
+    return {"context": ReviewContext(user.id, incremental=incremental)} if user else {}
+
+
 @router.post("/review", response_model=ReviewResponse)
 async def review_pr(
     data: ReviewRequest,
     user: User | None = Depends(get_optional_user),
 ):
+    options = review_options(user, data.incremental)
     try:
         token = None
         if user and user.access_token_encrypted:
             token = decrypt_token(user.access_token_encrypted)
-        options = {"context": ReviewContext(user.id)} if user else {}
         return await run_pr_review(data.pr_url, post_to_github=data.post_to_github, token=token, **options)
+    except UnchangedRevision as exc:
+        raise HTTPException(409, str(exc)) from exc
     except Exception as e:
         logger.exception("PR review failed")
         raise HTTPException(status_code=500, detail=str(e)) from e
@@ -42,13 +51,14 @@ async def review_pr(
 async def review_pr_stream(
     pr_url: PullRequestUrl,
     post_to_github: bool = True,
+    incremental: bool = False,
     user: User | None = Depends(get_optional_user),
 ):
     token = None
     if user and user.access_token_encrypted:
         token = decrypt_token(user.access_token_encrypted)
 
-    options = {"context": ReviewContext(user.id)} if user else {}
+    options = review_options(user, incremental)
 
     async def event_generator():
         try:

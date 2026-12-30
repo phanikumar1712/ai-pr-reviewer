@@ -47,7 +47,7 @@ async def run_specialist_agents(state):
         raise RuntimeError(f"All specialist agents failed: {', '.join(errors)}")
 
     static_root = os.environ.get("STATIC_ANALYSIS_ROOT")
-    if static_root:
+    if static_root and not state.get("incremental"):
         merged["security_issues"] = (
             list(merged.get("security_issues", []))
             + map_semgrep_results(run_semgrep(static_root))

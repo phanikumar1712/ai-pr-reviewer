@@ -4,7 +4,9 @@ from app.services.review_context import ReviewContext, finalize
 from app.core.logging import logger
 from app.github.fetch_pr import fetch_pr_diff, parse_pr_url
 from app.github.anchors import annotate, inline_comments
-from app.github.revisions import read_head
+from app.github.revisions import read_head, compare_diff
+from app.services.history import latest_revision
+from app.core.constants import MAX_DIFF_LENGTH
 from app.github.review_pr import create_pr_review
 from app.graph.workflow import graph
 from app.models.response_models import ReviewResponse
@@ -21,6 +23,13 @@ async def load_diff(pr_url, token, context):
     if context.head_sha and context.head_sha != head:
         raise ValueError("This revision has been superseded")
     context.head_sha = head
+    if context.incremental:
+        baseline = latest_revision(context.user_id, pr_url)
+        if baseline:
+            delta = await asyncio.to_thread(compare_diff, pr_url, token, baseline, head)
+            if delta is not None:
+                context.baseline_sha = baseline
+                return delta
     diff = await asyncio.to_thread(fetch_pr_diff, pr_url, token=token)
     if head != await asyncio.to_thread(read_head, pr_url, token):
         raise ValueError("PR changed during download. Start a new review.")
@@ -39,6 +48,7 @@ async def run_pr_review(
     parsed_files = parse_diff_files(diff)
     initial_state = default_pr_state(pr_url, diff, parsed_files)
 
+    initial_state["incremental"] = bool(context and context.baseline_sha)
     result = await graph.ainvoke(initial_state)
     failed_agents = result.get("failed_agents", [])
     structured = build_structured_review(
@@ -49,9 +59,10 @@ async def run_pr_review(
 
     report = ReviewResponse(**structured, failed_agents=failed_agents)
     annotate(report, diff)
-    if post_to_github and not failed_agents:
+    if (post_to_github and not failed_agents and len(diff) <= MAX_DIFF_LENGTH
+            and not (context and context.incremental)):
         await submit(pr_url, token, context, report)
-    return finalize(report, context, pr_url, diff, report.submitted)
+    return finalize(report, context, pr_url, diff)
 
 
 async def submit(url, token, context, report):
@@ -156,7 +167,7 @@ async def stream_pr_review(
 
     # Step 3: Run Static Analysis
     static_root = os.environ.get("STATIC_ANALYSIS_ROOT")
-    if static_root:
+    if static_root and not (context and context.baseline_sha):
         yield {"event": "step", "data": "static_analysis_start"}
         try:
             merged["security_issues"] = (
@@ -193,10 +204,11 @@ async def stream_pr_review(
 
     report = ReviewResponse(**structured, failed_agents=failed_agents)
     annotate(report, diff)
-    if post_to_github and not failed_agents:
+    if (post_to_github and not failed_agents and len(diff) <= MAX_DIFF_LENGTH
+            and not (context and context.incremental)):
         yield {"event": "step", "data": "github_post_start"}
         await submit(pr_url, token, context, report)
         yield {"event": "step", "data": "github_post_done"}
 
-    finalize(report, context, pr_url, diff, report.submitted)
+    finalize(report, context, pr_url, diff)
     yield {"event": "complete", "data": report.model_dump_json()}

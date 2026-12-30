@@ -16,3 +16,4 @@ PullRequestUrl = Annotated[str, AfterValidator(validate_pr_url)]
 class ReviewRequest(BaseModel):
     pr_url: PullRequestUrl
     post_to_github: bool = True
+    incremental: bool = False

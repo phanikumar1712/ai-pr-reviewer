@@ -5,18 +5,9 @@ import { fileLabels, filterFindings } from '../findings.mjs'
 import { scoreReview } from '../reviewScore.mjs'
 import ReportDownload from './ReportDownload'
 import React, { useState, useEffect, useRef } from 'react'
-import { api, API_BASE } from '../api'
-
-const REVIEW_STEPS = [
-  { id: 'fetch_diff', label: 'Fetching PR Diff' },
-  { id: 'security', label: 'Security Analysis Agent' },
-  { id: 'quality', label: 'Code Quality Agent' },
-  { id: 'performance', label: 'Performance Agent' },
-  { id: 'testing', label: 'Testing Agent' },
-  { id: 'architecture', label: 'Architecture Agent' },
-  { id: 'summary', label: 'Summary Generator' },
-  { id: 'github_post', label: 'Posting comments to GitHub' }
-]
+import { api } from '../api'
+import useReviewStream from '../hooks/useReviewStream'
+import ReviewProgress from './ReviewProgress'
 
 export default function ReviewDashboard({ repo, prNumber, reviewData, publish = false, incremental = false, onReset }) {
   const [selectedFileIndex, setSelectedFileIndex] = useState(0)
@@ -29,20 +20,9 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
     }
   ])
 
-  const [stepsStatus, setStepsStatus] = useState({
-    fetch_diff: 'pending',
-    security: 'pending',
-    quality: 'pending',
-    performance: 'pending',
-    testing: 'pending',
-    architecture: 'pending',
-    summary: 'pending',
-    github_post: 'pending',
+  const { report: currentReviewData, status, error, unchanged } = useReviewStream({
+    repo, prNumber, publish, incremental, reviewData,
   })
-  const [loadingReview, setLoadingReview] = useState(!reviewData)
-  const [unchanged, setUnchanged] = useState(null)
-  const [reviewError, setReviewError] = useState(null)
-  const [currentReviewData, setCurrentReviewData] = useState(reviewData)
 
   const chatLogRef = useRef(null)
 
@@ -52,106 +32,6 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
     }
   }, [chatMessages])
 
-  useEffect(() => {
-    if (reviewData) {
-      setCurrentReviewData(reviewData)
-      setLoadingReview(false)
-      return
-    }
-
-    setLoadingReview(true)
-    setReviewError(null)
-    setStepsStatus({
-      fetch_diff: 'active',
-      security: 'pending',
-      quality: 'pending',
-      performance: 'pending',
-      testing: 'pending',
-      architecture: 'pending',
-      summary: 'pending',
-      github_post: 'pending',
-    })
-
-    const prUrl = `https://github.com/${repo}/pull/${prNumber}`
-    const eventSource = new EventSource(
-      `${API_BASE}/review/stream?pr_url=${encodeURIComponent(prUrl)}&post_to_github=${publish}&incremental=${incremental}`,
-      { withCredentials: true }
-    )
-
-    eventSource.addEventListener('step', (e) => {
-      const stepEvent = e.data
-      if (stepEvent === 'fetch_diff_done') {
-        setStepsStatus(prev => ({
-          ...prev,
-          fetch_diff: 'done',
-          security: 'active',
-          quality: 'active',
-          performance: 'active',
-          testing: 'active',
-          architecture: 'active',
-        }))
-      } else if (stepEvent === 'summary_start') {
-        setStepsStatus(prev => ({
-          ...prev,
-          security: prev.security === 'active' || prev.security === 'pending' ? 'done' : prev.security,
-          quality: prev.quality === 'active' || prev.quality === 'pending' ? 'done' : prev.quality,
-          performance: prev.performance === 'active' || prev.performance === 'pending' ? 'done' : prev.performance,
-          testing: prev.testing === 'active' || prev.testing === 'pending' ? 'done' : prev.testing,
-          architecture: prev.architecture === 'active' || prev.architecture === 'pending' ? 'done' : prev.architecture,
-          summary: 'active',
-        }))
-      } else if (stepEvent === 'summary_done') {
-        setStepsStatus(prev => ({ ...prev, summary: 'done', github_post: 'active' }))
-      } else if (stepEvent === 'github_post_done') {
-        setStepsStatus(prev => ({ ...prev, github_post: 'done' }))
-      }
-    })
-
-    eventSource.addEventListener('agent_done', (e) => {
-      const agentName = e.data
-      setStepsStatus(prev => ({ ...prev, [agentName]: 'done' }))
-    })
-
-    eventSource.addEventListener('agent_failed', (e) => {
-      const agentName = e.data
-      setStepsStatus(prev => ({ ...prev, [agentName]: 'failed' }))
-    })
-
-    eventSource.addEventListener('unchanged', event => {
-      setUnchanged(event.data)
-      eventSource.close()
-    })
-
-    eventSource.addEventListener('complete', (e) => {
-      try {
-        const data = JSON.parse(e.data)
-        setCurrentReviewData(data)
-        setLoadingReview(false)
-        eventSource.close()
-      } catch (err) {
-        setReviewError('Failed to parse final review response.')
-        eventSource.close()
-      }
-    })
-
-    eventSource.addEventListener('error', (e) => {
-      setReviewError(e.data || 'Review process encountered an error.')
-      eventSource.close()
-    })
-
-    eventSource.onerror = (e) => {
-      if (eventSource.readyState === EventSource.CLOSED) {
-        return
-      }
-      setReviewError('Connection to review stream lost.')
-      eventSource.close()
-    }
-
-    return () => {
-      eventSource.close()
-    }
-  }, [repo, prNumber, reviewData, publish, incremental])
-
   // Extract file list from currentReviewData
   const [filters, setFilters] = useState({ query: '', severity: '' })
   const allFiles = currentReviewData?.files_with_issues || []
@@ -160,10 +40,6 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
   const incomplete = failedAgents.length > 0 || currentReviewData?.truncated
   const labels = fileLabels(files)
   const activeFile = files[selectedFileIndex] || null
-
-  // Calculate completed steps based on stepsStatus
-  const steps = REVIEW_STEPS.filter(step => publish || step.id !== 'github_post')
-  const completedSteps = steps.filter(step => ['done', 'failed'].includes(stepsStatus[step.id])).length
 
   const { score, criticalCount, warningCount, hintCount } = scoreReview(
     currentReviewData?.stats?.by_severity
@@ -338,109 +214,8 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
     }
   }
 
-  if (loadingReview) {
-    return (
-      <div className="dashboard-shell">
-        {/* Sidebar Navigation */}
-        <aside className="side-nav">
-          <div className="side-brand" style={{ cursor: 'pointer', gap: '0px' }} onClick={onReset}>
-            <div>
-              <div className="brand-title" style={{ fontSize: '1.25rem', fontWeight: 800 }}>AI PR Reviewer</div>
-              <div className="brand-label">Dashboard Workspace</div>
-            </div>
-          </div>
-
-          <button className="nav-cta" onClick={onReset}>
-            ← Cancel Review
-          </button>
-
-          <nav className="side-menu">
-            <a className="nav-link active" href="#" onClick={(e) => e.preventDefault()}>
-              <span className="material-symbols-outlined" style={{ marginRight: 8, fontSize: '1.2rem' }}>sync</span>
-              Reviewing…
-            </a>
-          </nav>
-        </aside>
-
-        {/* Main Dashboard Space */}
-        <div className="dashboard-main">
-          <header className="topbar">
-            <div className="topbar-left">
-              <div className="topbar-title">PR #{prNumber || 'Review'}</div>
-              <div className="topbar-bread">
-                <span>{repo}</span>
-                <span className="chevron">›</span>
-                <span className="status" style={{ backgroundColor: '#fbbf24', color: '#09090c' }}>Analyzing</span>
-              </div>
-            </div>
-            <div className="topbar-right">
-              <button className="topbar-button secondary" onClick={onReset}>
-                Cancel
-              </button>
-            </div>
-          </header>
-
-          <main className="workspace-area" style={{ padding: '40px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-            <div style={{ width: '100%', maxWidth: '800px' }}>
-              {unchanged ? (
-                <div className="active-review-panel" role="status">
-                  <h3>Already reviewed</h3>
-                  <p>{unchanged}</p>
-                  <button className="btn primary" onClick={onReset}>Back to repositories</button>
-                </div>
-              ) : reviewError ? (
-                <div className="error-banner" style={{ padding: '24px', borderRadius: '16px' }}>
-                  <h3 style={{ margin: '0 0 10px 0', color: 'var(--error-red)' }}>Analysis Pipeline Failed</h3>
-                  <p style={{ margin: '0 0 20px 0', color: 'var(--text-gray)' }}>{reviewError}</p>
-                  <button className="btn primary" onClick={onReset}>Back to Repositories</button>
-                </div>
-              ) : (
-                <div className="active-review-panel">
-                  <div className="active-review-header">
-                    <div>
-                      <h3>Active Review Progress</h3>
-                      <p className="muted-text" style={{ marginTop: '4px' }}>Analyzing changes in {repo}</p>
-                    </div>
-                    <div className="progress-bar-container">
-                      <div className="progress-bar-fill" style={{ width: `${(completedSteps / steps.length) * 100}%` }}></div>
-                    </div>
-                  </div>
-
-                  <div className="review-steps-grid">
-                    {steps.map((step) => {
-                      const status = stepsStatus[step.id] || 'pending';
-
-                      return (
-                        <div key={step.id} className={`step-card ${status}`}>
-                          <div className="step-card-status">
-                            <span className={`status-dot ${status}`}></span>
-                          </div>
-                          <div className="step-card-info">
-                            <span className="step-name">{step.label}</span>
-                            <span className="step-status-text">
-                              {status === 'done' ? 'Completed' : status === 'active' ? 'Analyzing…' : status === 'failed' ? 'Failed' : 'Queued'}
-                            </span>
-                          </div>
-                        </div>
-                      )
-                    })}
-                  </div>
-
-                  <div className="active-review-actions">
-                    <button className="btn secondary btn-small" onClick={onReset}>
-                      Cancel Review
-                    </button>
-                    <div className="step-counter">
-                      Pipeline Step {Math.min(completedSteps + 1, steps.length)} of {steps.length}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </main>
-        </div>
-      </div>
-    )
+  if (!currentReviewData) {
+    return <ReviewProgress status={status} error={error} unchanged={unchanged} onReset={onReset} />
   }
 
   return (

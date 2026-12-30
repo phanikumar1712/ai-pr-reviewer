@@ -19,7 +19,7 @@ async def review_diff(prompt_name: str, diff: str) -> list[Issue]:
             prompt_name,
             exc,
         )
-        return []
+        raise ValueError(f"Invalid response from {prompt_name} agent") from exc
 
 
 async def generate_summary_text(
@@ -48,7 +48,7 @@ async def review_chat(message: str, history: list[dict], issues: list[dict]) -> 
         suggestion = issue.get("suggestion") or issue.get("recommendation") or "N/A"
         code_snippet = issue.get("code_snippet") or "N/A"
         suggestion_snippet = issue.get("suggestion_snippet") or "N/A"
-        
+
         issues_summary.append(
             f"File: {file}\n"
             f"Severity: {severity}\n"
@@ -78,7 +78,7 @@ async def review_chat(message: str, history: list[dict], issues: list[dict]) -> 
     for msg in history:
         role = "assistant" if msg.get("sender") == "ai" else "user"
         messages.append({"role": role, "content": msg.get("text", "")})
-    
+
     messages.append({"role": "user", "content": message})
 
     response = await llm.ainvoke(messages)

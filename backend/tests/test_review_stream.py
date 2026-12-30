@@ -99,3 +99,20 @@ class TestReviewStream(unittest.IsolatedAsyncioTestCase):
         events = [event async for event in stream_pr_review(self.pr_url, post_to_github=False)]
         body = json.loads(events[-1]["data"])
         self.assertEqual(ReviewResponse.model_validate(body).model_dump(mode="json"), body)
+
+    async def test_github_io_runs_outside_the_event_loop_thread(self):
+        import threading
+        from app.services import review_service
+
+        threads = []
+
+        def fetch(*args, **kwargs):
+            threads.append(threading.get_ident())
+            return "diff --git a/example.py b/example.py"
+
+        review_service.fetch_pr_diff.side_effect = fetch
+        self.post.side_effect = lambda **kwargs: threads.append(threading.get_ident())
+        events = [event async for event in stream_pr_review(self.pr_url)]
+        self.assertEqual(events[-1]["event"], "complete")
+        self.assertEqual(len(threads), 2)
+        self.assertNotIn(threading.get_ident(), threads)

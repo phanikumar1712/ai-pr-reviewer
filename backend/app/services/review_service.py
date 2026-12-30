@@ -1,3 +1,5 @@
+import asyncio
+
 from app.core.logging import logger
 from app.github.fetch_pr import fetch_pr_diff, parse_pr_url
 from app.github.review_pr import create_pr_review
@@ -16,7 +18,7 @@ async def run_pr_review(
 ) -> ReviewResponse:
     logger.info("Starting PR review for %s", pr_url)
 
-    diff = fetch_pr_diff(pr_url, token=token)
+    diff = await asyncio.to_thread(fetch_pr_diff, pr_url, token=token)
     parsed_files = parse_diff_files(diff)
     initial_state = default_pr_state(pr_url, diff, parsed_files)
 
@@ -38,7 +40,8 @@ async def run_pr_review(
     if post_to_github and not failed_agents:
         parsed_pr = parse_pr_url(pr_url)
         try:
-            create_pr_review(
+            await asyncio.to_thread(
+                create_pr_review,
                 owner=parsed_pr["owner"],
                 repo=parsed_pr["repo"],
                 pr_number=parsed_pr["pr_number"],
@@ -59,7 +62,6 @@ async def stream_pr_review(
     post_to_github: bool = True,
     token: str | None = None,
 ):
-    import asyncio
     import os
     from app.agents.security_agent import security_agent
     from app.agents.quality_agent import quality_agent
@@ -82,7 +84,7 @@ async def stream_pr_review(
     # Step 1: Fetch Diff
     yield {"event": "step", "data": "fetch_diff_start"}
     try:
-        diff = fetch_pr_diff(pr_url, token=token)
+        diff = await asyncio.to_thread(fetch_pr_diff, pr_url, token=token)
         parsed_files = parse_diff_files(diff)
         initial_state = default_pr_state(pr_url, diff, parsed_files)
         yield {"event": "step", "data": "fetch_diff_done"}
@@ -173,7 +175,8 @@ async def stream_pr_review(
         yield {"event": "step", "data": "github_post_start"}
         parsed_pr = parse_pr_url(pr_url)
         try:
-            create_pr_review(
+            await asyncio.to_thread(
+                create_pr_review,
                 owner=parsed_pr["owner"],
                 repo=parsed_pr["repo"],
                 pr_number=parsed_pr["pr_number"],

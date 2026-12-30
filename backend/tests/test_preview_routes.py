@@ -38,3 +38,8 @@ class TestReviewRoutes(unittest.TestCase):
             response = self.client.post("/review", json={"pr_url": self.url, **extra})
             self.assertEqual(response.status_code, 200)
             review.assert_awaited_with(self.url, post_to_github=expected, token=None)
+
+    def test_incremental_requests_need_an_account(self):
+        params = {"pr_url": self.url, "incremental": True}
+        self.assertEqual(self.client.get("/review/stream", params=params).status_code, 401)
+        self.assertEqual(self.client.post("/review", json=params).status_code, 401)

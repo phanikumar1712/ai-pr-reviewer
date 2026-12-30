@@ -136,3 +136,26 @@ class TestReviewStream(unittest.IsolatedAsyncioTestCase):
         await stream.aclose()
         self.assertTrue(stopped.is_set())
         self.post.assert_not_called()
+
+    async def test_incremental_preview_reviews_only_delta_and_never_posts(self):
+        from app.services.review_context import ReviewContext
+
+        context = ReviewContext(1, incremental=True)
+        with patch("app.services.review_service.read_head", return_value="b" * 40), \
+             patch("app.services.review_service.latest_revision", return_value="a" * 40), \
+             patch("app.services.review_service.compare_diff", return_value="delta"), \
+             patch("app.services.review_context.save_report") as save:
+            events = [e async for e in stream_pr_review(self.pr_url, context=context)]
+        self.assertEqual(self.agents["security"].await_args.args[0]["diff"], "delta")
+        self.assertEqual(json.loads(events[-1]["data"])["baseline_sha"], "a" * 40)
+        save.assert_called_once()
+        self.post.assert_not_called()
+
+    async def test_truncated_diff_cannot_approve(self):
+        from app.core.constants import MAX_DIFF_LENGTH
+        from app.services import review_service
+
+        review_service.fetch_pr_diff.return_value = "x" * (MAX_DIFF_LENGTH + 1)
+        events = [e async for e in stream_pr_review(self.pr_url)]
+        self.assertTrue(json.loads(events[-1]["data"])["truncated"])
+        self.post.assert_not_called()

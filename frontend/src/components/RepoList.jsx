@@ -70,7 +70,7 @@ export default function RepoList({ refreshKey, onReviewStart, onDisconnected }) 
         const expanded = expandedId === repo.id
         return (
           <li key={repo.id} className={`repo-card glass-card ${expanded ? 'repo-card-expanded' : ''}`}>
-            <div
+            <button type="button" aria-expanded={expanded}
               className="repo-card-main repo-card-clickable"
               onClick={() => setExpandedId(expanded ? null : repo.id)}
             >
@@ -78,7 +78,7 @@ export default function RepoList({ refreshKey, onReviewStart, onDisconnected }) 
                 <span className="repo-card-chevron">{expanded ? '▾' : '▸'}</span> {repo.full_name}
               </span>
               <span className={`badge ${meta.cls}`}>{meta.label}</span>
-            </div>
+            </button>
             <div className="repo-card-meta">
               {repo.language && <span>{repo.language}</span>}
               <span>⭐ {repo.stars}</span>

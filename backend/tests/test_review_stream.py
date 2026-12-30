@@ -52,3 +52,25 @@ class TestReviewStream(unittest.IsolatedAsyncioTestCase):
         self.assertIn("All review agents failed", events[-1]["data"])
         self.summary.assert_not_awaited()
         self.post.assert_not_called()
+
+    async def test_partial_stream_cannot_approve_a_pull_request(self):
+        self.agents["security"].side_effect = RuntimeError("Unavailable")
+        events = [event async for event in stream_pr_review(self.pr_url)]
+        self.assertEqual(json.loads(events[-1]["data"])["failed_agents"], ["security"])
+        self.assertNotIn("github_post_start", [event["data"] for event in events])
+        self.post.assert_not_called()
+
+    async def test_partial_graph_cannot_approve_a_pull_request(self):
+        from app.services.review_service import run_pr_review
+
+        async def security_agent(state):
+            raise RuntimeError("Unavailable")
+
+        async def quality_agent(state):
+            return {"quality_issues": []}
+
+        with patch("app.graph.nodes.SPECIALIST_AGENTS", [security_agent, quality_agent]), \
+             patch("app.agents.summary_agent.generate_summary_text", return_value="Partial"):
+            report = await run_pr_review(self.pr_url)
+        self.assertEqual(report.failed_agents, ["security"])
+        self.post.assert_not_called()

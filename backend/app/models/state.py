@@ -26,4 +26,6 @@ class PRState(TypedDict):
 
     folder_tree: dict
 
+    failed_agents: List[str]
+
     final_summary: str

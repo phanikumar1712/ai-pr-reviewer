@@ -21,6 +21,7 @@ async def run_pr_review(
     initial_state = default_pr_state(pr_url, diff, parsed_files)
 
     result = await graph.ainvoke(initial_state)
+    failed_agents = result.get("failed_agents", [])
     structured = build_structured_review(
         summary=result["final_summary"],
         issues=result["all_issues"],
@@ -34,7 +35,7 @@ async def run_pr_review(
     event_type = "REQUEST_CHANGES" if structured["issues"] else "APPROVE"
 
     github_error = None
-    if post_to_github:
+    if post_to_github and not failed_agents:
         parsed_pr = parse_pr_url(pr_url)
         try:
             create_pr_review(
@@ -50,7 +51,7 @@ async def run_pr_review(
             github_error = str(e)
 
     structured["github_error"] = github_error
-    return ReviewResponse(**structured)
+    return ReviewResponse(**structured, failed_agents=failed_agents)
 
 
 async def stream_pr_review(
@@ -67,7 +68,7 @@ async def stream_pr_review(
     from app.agents.testing_agent import testing_agent
     from app.agents.architecture_agent import architecture_agent
     from app.agents.summary_agent import summary_agent
-    
+
     from app.static_analysis.bandit_runner import run_bandit
     from app.static_analysis.pylint_runner import run_pylint
     from app.static_analysis.semgrep_runner import run_semgrep
@@ -112,11 +113,13 @@ async def stream_pr_review(
     merged = {}
     success_count = 0
     errors = []
+    failed_agents = []
 
     for future in asyncio.as_completed(futures):
         name, result, err = await future
         if err:
             logger.warning("Agent %s execution failed: %s", name, err)
+            failed_agents.append(name)
             errors.append(f"{name}: {str(err)}")
             yield {"event": "agent_failed", "data": name}
         else:
@@ -167,7 +170,7 @@ async def stream_pr_review(
 
     # Step 6: Post to GitHub
     github_error = None
-    if post_to_github:
+    if post_to_github and not failed_agents:
         yield {"event": "step", "data": "github_post_start"}
         parsed_pr = parse_pr_url(pr_url)
         try:
@@ -200,6 +203,7 @@ async def stream_pr_review(
             i.model_dump() if hasattr(i, "model_dump") else i.dict() if hasattr(i, "dict") else i
             for i in structured["issues"]
         ],
+        "failed_agents": failed_agents,
         "github_error": structured["github_error"],
     }
 

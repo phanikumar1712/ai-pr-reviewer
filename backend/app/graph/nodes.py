@@ -34,9 +34,11 @@ async def run_specialist_agents(state):
 
     merged = {}
     errors = []
+    failed = []
     for agent_fn, res in zip(SPECIALIST_AGENTS, results):
         if isinstance(res, Exception):
             logger.warning("Agent %s failed: %s", agent_fn.__name__, res)
+            failed.append(agent_fn.__name__.removesuffix("_agent"))
             errors.append(f"{agent_fn.__name__}: {res}")
         else:
             merged.update(res)
@@ -56,6 +58,7 @@ async def run_specialist_agents(state):
             + map_pylint_results(run_pylint(static_root))
         )
 
+    merged["failed_agents"] = failed
     return merged
 
 

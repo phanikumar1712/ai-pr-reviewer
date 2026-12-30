@@ -1,6 +1,6 @@
 from typing import Dict, List
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.models.issue import Issue
 
@@ -34,5 +34,5 @@ class ReviewResponse(BaseModel):
     folder_tree: Dict
     folder_view: str
     issues: List[Issue]
+    failed_agents: list[str] = Field(default_factory=list)
     github_error: str | None = None
-

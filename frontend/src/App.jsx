@@ -11,55 +11,11 @@ export default function App() {
   const [repoRefreshKey, setRepoRefreshKey] = useState(0)
   const [activeReview, setActiveReview] = useState(null)
 
-  // Context-level handler to trigger detailed reports
-  const handleReviewCompleted = (repoFullName, prNumber, data) => {
-    setActiveReview({ repo: repoFullName, prNumber, data })
+  const [reviewInput, setReviewInput] = useState(null)
+
+  function handleReviewStart(repo, number) {
+    setReviewInput(repo + ' #' + number)
   }
-
-  const handleReviewStart = (repoFullName, prNumber) => {
-    setActiveReview({ repo: repoFullName, prNumber })
-  }
-
-  // Define quickReviewFlow inside component to access state setter
-  const quickReviewFlow = async () => {
-    const pr = window.prompt(
-      'Enter full PR URL (https://github.com/owner/repo/pull/123) or owner/repo and PR number separated by a space (owner/repo 123)'
-    )
-    if (!pr) return
-
-    let pr_url = ''
-    let repoName = 'unknown'
-    let prNum = 'PR'
-
-    if (/https?:\/\/github\.com\/.+\/pull\/\d+/.test(pr.trim())) {
-      pr_url = pr.trim()
-      const match = pr_url.match(/github\.com\/([^\/]+\/[^\/]+)\/pull\/(\d+)/)
-      if (match) {
-        repoName = match[1]
-        prNum = match[2]
-      }
-    } else {
-      const parts = pr.trim().split(/\s+/)
-      if (parts.length === 2) {
-        const repo = parts[0].startsWith('http') ? parts[0].replace(/\/$/, '') : `https://github.com/${parts[0].replace(/\/$/, '')}`
-        pr_url = `${repo}/pull/${parts[1]}`
-        repoName = parts[0]
-        prNum = parts[1]
-      } else {
-        alert('Unrecognized input format')
-        return
-      }
-    }
-
-    setActiveReview({ repo: repoName, prNumber: prNum })
-  }
-
-  useEffect(() => {
-    window.quickReviewFlow = quickReviewFlow
-    return () => {
-      delete window.quickReviewFlow
-    }
-  }, [])
 
   useEffect(() => {
     // Surface OAuth failures from the callback redirect (?auth_error=1)
@@ -76,7 +32,7 @@ export default function App() {
       <ReviewDashboard
         repo={activeReview.repo}
         prNumber={activeReview.prNumber}
-        reviewData={activeReview.data}
+        publish={activeReview.publish}
         onReset={() => setActiveReview(null)}
       />
     )
@@ -85,6 +41,10 @@ export default function App() {
   return (
     <div className="app-root">
       <Header />
+      {reviewInput !== null && (
+        <ReviewForm initialValue={reviewInput} onCancel={() => setReviewInput(null)}
+          onStart={target => { setReviewInput(null); setActiveReview(target) }} />
+      )}
       <main className="page-shell">
         <section className="hero-section">
           <div className="hero-copy">
@@ -102,8 +62,8 @@ export default function App() {
               }}>
                 Connect Repository
               </button>
-              <button className="btn secondary" onClick={quickReviewFlow}>
-                Quick Review Prompt
+              <button className="btn secondary" onClick={() => setReviewInput('')}>
+                Quick Review
               </button>
             </div>
           </div>
@@ -148,7 +108,7 @@ export default function App() {
               </div>
               <RepoConnect onConnected={() => setRepoRefreshKey((k) => k + 1)} />
               <h3 className="repo-section-subtitle">Connected repositories</h3>
-              <RepoList refreshKey={repoRefreshKey} onReviewSuccess={handleReviewCompleted} onReviewStart={handleReviewStart} />
+              <RepoList refreshKey={repoRefreshKey} onReviewStart={handleReviewStart} />
             </div>
           ) : (
             <div className="repo-split-container">

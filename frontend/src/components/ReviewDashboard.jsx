@@ -12,7 +12,7 @@ const REVIEW_STEPS = [
   { id: 'github_post', label: 'Posting comments to GitHub' }
 ]
 
-export default function ReviewDashboard({ repo, prNumber, reviewData, onReset }) {
+export default function ReviewDashboard({ repo, prNumber, reviewData, publish = false, onReset }) {
   const [selectedFileIndex, setSelectedFileIndex] = useState(0)
   const [askInput, setAskInput] = useState('')
   const [askExpanded, setAskExpanded] = useState(false)
@@ -67,7 +67,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, onReset })
 
     const prUrl = `https://github.com/${repo}/pull/${prNumber}`
     const eventSource = new EventSource(
-      `${API_BASE}/review/stream?pr_url=${encodeURIComponent(prUrl)}`,
+      `${API_BASE}/review/stream?pr_url=${encodeURIComponent(prUrl)}&post_to_github=${publish}`,
       { withCredentials: true }
     )
 
@@ -138,14 +138,15 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, onReset })
     return () => {
       eventSource.close()
     }
-  }, [repo, prNumber, reviewData])
+  }, [repo, prNumber, reviewData, publish])
 
   // Extract file list from currentReviewData
   const files = currentReviewData?.files_with_issues || []
   const activeFile = files[selectedFileIndex] || null
 
   // Calculate completed steps based on stepsStatus
-  const completedSteps = REVIEW_STEPS.filter(step => stepsStatus[step.id] === 'done').length
+  const steps = REVIEW_STEPS.filter(step => publish || step.id !== 'github_post')
+  const completedSteps = steps.filter(step => stepsStatus[step.id] === 'done').length
 
   // Calculate severity counts (case-insensitive and summed)
   const severityMap = {}
@@ -377,12 +378,12 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, onReset })
                       <p className="muted-text" style={{ marginTop: '4px' }}>Running test suites & static analysis for {repo}</p>
                     </div>
                     <div className="progress-bar-container">
-                      <div className="progress-bar-fill" style={{ width: `${(completedSteps / REVIEW_STEPS.length) * 100}%` }}></div>
+                      <div className="progress-bar-fill" style={{ width: `${(completedSteps / steps.length) * 100}%` }}></div>
                     </div>
                   </div>
 
                   <div className="review-steps-grid">
-                    {REVIEW_STEPS.map((step) => {
+                    {steps.map((step) => {
                       const status = stepsStatus[step.id] || 'pending';
 
                       return (
@@ -406,7 +407,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, onReset })
                       Cancel Review
                     </button>
                     <div className="step-counter">
-                      Pipeline Step {Math.min(completedSteps + 1, REVIEW_STEPS.length)} of {REVIEW_STEPS.length}
+                      Pipeline Step {Math.min(completedSteps + 1, steps.length)} of {steps.length}
                     </div>
                   </div>
                 </div>
@@ -489,7 +490,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, onReset })
                 </p>
               </div>
               <div className="review-statuses">
-                <span className="status-chip success">Review Complete</span>
+                <span className="status-chip success">{publish ? 'Review complete' : 'Preview only'}</span>
               </div>
             </div>
 

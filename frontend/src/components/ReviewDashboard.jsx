@@ -1,3 +1,4 @@
+import ReviewRisk from './ReviewRisk'
 import FixPatch from './FixPatch'
 import FindingFilters from './FindingFilters'
 import { fileLabels, filterFindings } from '../findings.mjs'
@@ -677,6 +678,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
 
           {/* Insights Panel (Clay/Beige background) */}
           <aside className="insights-column">
+            <ReviewRisk report={currentReviewData} />
             {/* Score Ring Widget */}
             {!incomplete && !currentReviewData?.baseline_sha && <div className="score-widget">
               <div className="score-ring">

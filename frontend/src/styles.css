@@ -2672,3 +2672,19 @@ button {
   min-width: 0;
 }
 .model-choices legend { padding-inline: .4rem; }
+
+.risk-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-medium);
+  border-radius: 16px;
+  padding: 1rem;
+  color: var(--text-gray);
+  overflow-wrap: anywhere;
+}
+.risk-card h4 { display: flex; justify-content: space-between; margin: 0; }
+.risk-card span { text-transform: capitalize; }
+.risk-card[data-level="high"] span { color: var(--error-red); }
+.risk-card[data-level="moderate"] span { color: #fbbf24; }
+.risk-card[data-level="low"] span { color: var(--lime); }
+.risk-card ul { padding-left: 1.2rem; margin-block: .6rem; }
+.risk-card summary { cursor: pointer; margin-top: .8rem; }

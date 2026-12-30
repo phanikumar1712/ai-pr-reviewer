@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { api } from '../api'
 import PullRequestList from './PullRequestList'
 
@@ -13,39 +13,34 @@ export default function RepoList({ refreshKey, onReviewStart, onDisconnected }) 
   const [repos, setRepos] = useState([])
   const [loading, setLoading] = useState(true)
   const [expandedId, setExpandedId] = useState(null)
-  const pollRef = useRef(null)
+  const [error, setError] = useState('')
+  const [retry, setRetry] = useState(0)
 
-  const load = async () => {
-    try {
-      const data = await api('/repos')
-      setRepos(data.repos)
-      return data.repos
-    } catch (_) {
-      return []
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  // Load on mount and whenever a new repo is connected
-  useEffect(() => { load() }, [refreshKey])
-
-  // Poll while any repo is pending/syncing
   useEffect(() => {
-    const hasActive = repos.some(r => r.sync_status === 'pending' || r.sync_status === 'syncing')
-    if (hasActive && !pollRef.current) {
-      pollRef.current = setInterval(load, 2000)
-    } else if (!hasActive && pollRef.current) {
-      clearInterval(pollRef.current)
-      pollRef.current = null
-    }
-    return () => {
-      if (pollRef.current) {
-        clearInterval(pollRef.current)
-        pollRef.current = null
+    const controller = new AbortController()
+    const { signal } = controller
+    let timer
+    async function refresh() {
+      try {
+        const data = await api('/repos', { signal })
+        if (signal.aborted) return
+        setError('')
+        setRepos(data.repos)
+        if (data.repos.some(repo => ['pending', 'syncing'].includes(repo.sync_status))) {
+          timer = setTimeout(refresh, 2000)
+        }
+      } catch (err) {
+        if (!signal.aborted) setError(err.message)
+      } finally {
+        if (!signal.aborted) setLoading(false)
       }
     }
-  }, [repos])
+    refresh()
+    return () => {
+      controller.abort()
+      clearTimeout(timer)
+    }
+  }, [refreshKey, retry])
 
   const disconnect = async (id) => {
     if (!window.confirm('Disconnect this repository?')) return
@@ -60,6 +55,12 @@ export default function RepoList({ refreshKey, onReviewStart, onDisconnected }) 
   }
 
   if (loading) return <p className="muted-text">Loading connected repositories…</p>
+  if (error) return (
+    <div role="alert" className="error-banner">
+      Could not load repositories. {error}
+      <button className="btn secondary btn-small" onClick={() => setRetry(n => n + 1)}>Retry</button>
+    </div>
+  )
   if (repos.length === 0) return <p className="muted-text">No repositories connected yet. Connect one above to get started.</p>
 
   return (

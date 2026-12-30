@@ -3,6 +3,8 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 import re
 
+from app.github.patches import build_patch
+
 
 @dataclass
 class Hunk:
@@ -59,6 +61,7 @@ def annotate(report, diff):
             if match:
                 hunk, start, added = match
                 issue.line = hunk.start + added
+                issue.patch = build_patch(file.path, hunk, start, issue.code_snippet, issue.suggestion_snippet)
 
 
 def inline_comments(report):

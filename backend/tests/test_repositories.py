@@ -5,13 +5,13 @@ from fastapi import HTTPException
 from peewee import SqliteDatabase
 
 from app.api.routes import repo_routes as routes
-from app.db.models import User, Repository, SyncJob, ReviewHook, HookRun
+from app.db.models import User, Repository, SyncJob, ReviewHook, HookRun, ReviewSettings
 
 
 class TestRepositoryRoutes(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         db = SqliteDatabase(":memory:")
-        models = [User, Repository, SyncJob, ReviewHook, HookRun]
+        models = [User, Repository, SyncJob, ReviewHook, HookRun, ReviewSettings]
         self.enterContext(db.bind_ctx(models))
         db.create_tables(models)
         self.addCleanup(db.close)

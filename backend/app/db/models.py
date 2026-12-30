@@ -99,3 +99,8 @@ class HookRun(BaseModel):
 
     class Meta:
         indexes = ((("hook", "number", "head"), True),)
+
+
+class ReviewSettings(BaseModel):
+    repository = ForeignKeyField(Repository, unique=True, on_delete="CASCADE")
+    encrypted_settings = TextField()

@@ -89,7 +89,7 @@ export default function RepoList({ refreshKey, onReviewStart, onDisconnected }) 
 
             {expanded && (
               <div className="repo-card-pulls">
-                <h4 className="pr-list-title">Open pull requests</h4>
+                <h4 className="pr-list-title">Pull requests</h4>
                 <PullRequestList repo={repo} onReviewStart={onReviewStart} />
               </div>
             )}

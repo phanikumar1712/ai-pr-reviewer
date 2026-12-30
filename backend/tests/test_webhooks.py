@@ -88,3 +88,17 @@ class TestHooks(unittest.IsolatedAsyncioTestCase):
                 action(self.repo.id, other)
             self.assertEqual(error.exception.status_code, 404)
         self.assertTrue(hooks.settings(self.repo.id, self.user)["enabled"])
+
+    @patch.object(hooks, "run_pr_review")
+    async def test_automatic_review_uses_repository_preferences(self, review):
+        from app.models.preferences import Preferences
+        from app.services.preferences import save_settings
+
+        prefs = Preferences(rules="Check public API compatibility")
+        save_settings(self.repo.id, prefs)
+        self.assertEqual(await self.deliver(), "queued")
+        await self.tasks()
+        context = review.await_args.kwargs["context"]
+        self.assertEqual(context.preferences, prefs)
+        self.assertEqual(context.user_id, self.user.id)
+        self.assertFalse(review.await_args.kwargs["post_to_github"])

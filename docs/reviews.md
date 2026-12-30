@@ -64,3 +64,16 @@ Authenticated clients can use `GET /repos/{repo_id}/settings` to read the prefer
 ```
 
 To select a model, map an agent name to an approved model ID in `models`. An omitted agent uses the default.
+
+## Reading the risk assessment
+
+Risk is an advisory label for the findings in a complete review. It does not change GitHub submission behavior. Earlier saved reports without a risk assessment still open normally.
+
+| Rating | Reason |
+| --- | --- |
+| Unrated | A specialist failed, the diff was truncated, only an incremental range was reviewed, or a finding has an unknown severity. |
+| High | At least one critical or high finding. |
+| Moderate | No high or critical findings, but at least one medium or warning finding, or five or more findings in total. |
+| Low | Fewer than five findings, all low or informational, including zero findings. |
+
+A low rating cannot establish that a change is safe. Use the explanation alongside tests and human review.

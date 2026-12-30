@@ -35,7 +35,7 @@ export default function ReviewAutomation({ repoId }) {
         <>
           <p>In GitHub repository settings, add a webhook for Pull requests using application/json and this public HTTPS endpoint.</p>
           <code>{config.url}</code>
-          {!config.url.startsWith('https://') && <p role="alert">Set BACKEND_URL to a publicly accessible HTTPS address before connecting GitHub.</p>}
+          {!config.url.startsWith('https://') && <p role="alert">Set WEBHOOK_BASE_URL to a publicly accessible HTTPS address before connecting GitHub.</p>}
           {config.secret && (
             <label>Copy this secret now. It is shown only once.
               <input type="password" readOnly value={config.secret} onFocus={e => e.target.select()} />

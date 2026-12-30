@@ -8,7 +8,7 @@ import secrets
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from peewee import IntegrityError
 
-from app.core.config import BACKEND_URL
+from app.core.config import WEBHOOK_BASE_URL
 from app.core.logging import logger
 from app.db.models import HookRun, Repository, ReviewHook, User
 from app.services.auth_service import get_current_user
@@ -35,7 +35,7 @@ def settings(repo_id: int, user: User = Depends(get_current_user)):
         latest = (HookRun.select(HookRun.number, HookRun.status, HookRun.head)
                   .where(HookRun.hook == hook).order_by(HookRun.id.desc()).dicts().first())
     return {"enabled": bool(hook), "latest": latest,
-            "url": f"{BACKEND_URL.rstrip('/')}/hooks/github/{repo.id}"}
+            "url": f"{WEBHOOK_BASE_URL.rstrip('/')}/hooks/github/{repo.id}"}
 
 
 @router.post("/repos/{repo_id}/automation")

@@ -19,6 +19,7 @@ GITHUB_CLIENT_SECRET = os.getenv("GITHUB_CLIENT_SECRET")
 SESSION_SECRET = os.getenv("SESSION_SECRET", "dev-insecure-secret-change-me")
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 BACKEND_URL = os.getenv("BACKEND_URL", "http://127.0.0.1:8000")
+WEBHOOK_BASE_URL = os.getenv("WEBHOOK_BASE_URL") or BACKEND_URL
 DATABASE_PATH = os.getenv("DATABASE_PATH", os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "app_data.db"))
 
 

@@ -16,6 +16,8 @@
 
 ## 📋 Overview
 
+[History, inline comments, AI patches and incremental reviews](docs/reviews.md)
+
 **AI PR Reviewer** is an **AI-powered pull request reviewer** that automatically analyzes GitHub PRs across five dimensions: **security, code quality, performance, testing coverage, and architecture**. It combines:
 
 - 🤖 **Multi-agent LLM system** — 5 specialist agents + a summary agent, powered by OpenRouter (default model: `deepseek/deepseek-chat-v3-0324` — swap in `app/core/constants.py` for GPT-4, Claude, Gemini, etc.)

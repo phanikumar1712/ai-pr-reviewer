@@ -53,7 +53,7 @@ async def available_repos(
     """List repos the user can access on GitHub (paginated, newest activity first)."""
     token = decrypt_token(user.access_token_encrypted)
     try:
-        repos = await list_user_repos(token, page=page)
+        repos, has_next = await list_user_repos(token, page=page)
     except httpx.HTTPStatusError as exc:
         raise HTTPException(status_code=502, detail=f"GitHub API error: {exc.response.status_code}")
 
@@ -70,7 +70,7 @@ async def available_repos(
         for r in repos
         if not search or search.lower() in r["full_name"].lower()
     ]
-    return {"page": page, "repos": items}
+    return {"page": page, "repos": items, "has_next": has_next}
 
 
 @router.post("/connect")
@@ -175,7 +175,7 @@ async def repo_pulls(
 
     token = decrypt_token(user.access_token_encrypted)
     try:
-        pulls = await list_pull_requests(token, repo.full_name, state=state, page=page)
+        pulls, has_next = await list_pull_requests(token, repo.full_name, state=state, page=page)
     except httpx.HTTPStatusError as exc:
         raise HTTPException(status_code=502, detail=f"GitHub API error: {exc.response.status_code}")
 
@@ -183,6 +183,7 @@ async def repo_pulls(
         "repo": repo.full_name,
         "state": state,
         "page": page,
+        "has_next": has_next,
         "pulls": [
             {
                 "number": p["number"],

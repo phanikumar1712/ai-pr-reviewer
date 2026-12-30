@@ -76,7 +76,7 @@ async def fetch_github_user(token: str) -> dict:
     return resp.json()
 
 
-async def list_user_repos(token: str, page: int = 1, per_page: int = 30) -> list[dict]:
+async def list_user_repos(token: str, page: int = 1, per_page: int = 30) -> tuple[list[dict], bool]:
     """Repos the authenticated user can access, most recently pushed first."""
     async with httpx.AsyncClient(timeout=30) as client:
         resp = await client.get(
@@ -85,7 +85,7 @@ async def list_user_repos(token: str, page: int = 1, per_page: int = 30) -> list
             params={"page": page, "per_page": per_page, "sort": "pushed"},
         )
     resp.raise_for_status()
-    return resp.json()
+    return resp.json(), "next" in resp.links
 
 
 async def fetch_repo(token: str, full_name: str) -> dict:
@@ -108,7 +108,7 @@ async def count_open_prs(token: str, full_name: str) -> int:
     return resp.json().get("total_count", 0)
 
 
-async def list_pull_requests(token: str, full_name: str, state: str = "open", page: int = 1, per_page: int = 30) -> list[dict]:
+async def list_pull_requests(token: str, full_name: str, state: str = "open", page: int = 1, per_page: int = 30) -> tuple[list[dict], bool]:
     """List pull requests for a repo, newest first."""
     async with httpx.AsyncClient(timeout=30) as client:
         resp = await client.get(
@@ -117,4 +117,4 @@ async def list_pull_requests(token: str, full_name: str, state: str = "open", pa
             params={"state": state, "page": page, "per_page": per_page, "sort": "created", "direction": "desc"},
         )
     resp.raise_for_status()
-    return resp.json()
+    return resp.json(), "next" in resp.links

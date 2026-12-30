@@ -63,3 +63,19 @@ class TestRepositoryRoutes(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(routes.sync_status(repo.id, self.user)["job"]["status"], "queued")
         routes.disconnect_repo(repo.id, self.user)
         self.assertFalse(SyncJob.select().exists())
+
+    @patch.object(routes, "list_user_repos")
+    async def test_filtered_empty_page_can_still_have_a_next_page(self, fetch):
+        fetch.return_value = ([{"full_name": "a/b", "private": False}], True)
+        data = await routes.available_repos(2, "other", self.user)
+        self.assertEqual(data, {"page": 2, "repos": [], "has_next": True})
+        fetch.assert_awaited_once_with("fixture", page=2)
+
+    @patch.object(routes, "list_pull_requests")
+    async def test_forward_pull_state_and_page(self, fetch):
+        repo = Repository.create(user=self.user, full_name="a/b", owner="a", name="b",
+                                 html_url="https://github.com/a/b")
+        fetch.return_value = ([], False)
+        data = await routes.repo_pulls(repo.id, "closed", 3, self.user)
+        fetch.assert_awaited_once_with("fixture", "a/b", state="closed", page=3)
+        self.assertFalse(data["has_next"])

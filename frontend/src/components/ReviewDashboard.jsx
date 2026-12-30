@@ -142,11 +142,13 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
 
   // Extract file list from currentReviewData
   const files = currentReviewData?.files_with_issues || []
+  const failedAgents = currentReviewData?.failed_agents || []
+  const incomplete = failedAgents.length > 0
   const activeFile = files[selectedFileIndex] || null
 
   // Calculate completed steps based on stepsStatus
   const steps = REVIEW_STEPS.filter(step => publish || step.id !== 'github_post')
-  const completedSteps = steps.filter(step => stepsStatus[step.id] === 'done').length
+  const completedSteps = steps.filter(step => ['done', 'failed'].includes(stepsStatus[step.id])).length
 
   // Calculate severity counts (case-insensitive and summed)
   const severityMap = {}
@@ -490,15 +492,20 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
                 </p>
               </div>
               <div className="review-statuses">
-                <span className="status-chip success">{publish ? 'Review complete' : 'Preview only'}</span>
+                <span className={incomplete ? 'status-chip' : 'status-chip success'}>{incomplete ? 'Partial review' : publish ? 'Review complete' : 'Preview only'}</span>
               </div>
             </div>
 
+            {incomplete && (
+              <div role="alert" className="error-banner">
+                Failed checks: {failedAgents.join(', ')}. No review was submitted to GitHub.
+              </div>
+            )}
             {currentReviewData?.github_error && (
               <div className="error-banner" style={{ marginTop: '0px', marginBottom: '20px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span className="material-symbols-outlined" style={{ fontSize: '1.2rem' }}>warning</span>
-                  <strong>Review Posted Locally Only</strong>
+                  <strong>GitHub submission failed</strong>
                 </div>
                 <div style={{ fontSize: '0.85rem', fontWeight: 'normal', color: 'var(--text-gray)' }}>
                   We couldn't write the review comments back to your GitHub Pull Request because:
@@ -516,7 +523,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
                 <div className="file-header" style={{ backgroundColor: 'var(--bg-card-clay)' }}>
                   <div className="file-path">
                     <span className="material-symbols-outlined">check_circle</span>
-                    <span className="mono bold">No issues found in files!</span>
+                    <span className="mono bold">{incomplete ? 'No findings from completed checks.' : 'No issues found in files.'}</span>
                   </div>
                 </div>
               ) : (
@@ -624,7 +631,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
           {/* Insights Panel (Clay/Beige background) */}
           <aside className="insights-column">
             {/* Score Ring Widget */}
-            <div className="score-widget">
+            {!incomplete && <div className="score-widget">
               <div className="score-ring">
                 <svg viewBox="0 0 128 128">
                   <circle className="ring-bg" cx="64" cy="64" r={radius} />
@@ -646,7 +653,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
               </div>
               <h4>Review Quality Score</h4>
               <p>PR scored {score}/100. Lower scores indicate more critical recommendations.</p>
-            </div>
+            </div>}
 
             {/* Severity Distribution Widgets */}
             <div className="stats-grid">

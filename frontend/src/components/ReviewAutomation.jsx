@@ -3,11 +3,13 @@ import { api } from '../api'
 
 export default function ReviewAutomation({ repoId }) {
   const [config, setConfig] = useState(null)
+  const [revealed, setRevealed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const path = '/repos/' + repoId + '/automation'
 
   async function update(method, signal) {
+    setRevealed(false)
     setBusy(true)
     setError('')
     try {
@@ -37,9 +39,15 @@ export default function ReviewAutomation({ repoId }) {
           <code>{config.url}</code>
           {!config.url.startsWith('https://') && <p role="alert">Set WEBHOOK_BASE_URL to a publicly accessible HTTPS address before connecting GitHub.</p>}
           {config.secret && (
-            <label>Copy this secret now. It is shown only once.
-              <input type="password" readOnly value={config.secret} onFocus={e => e.target.select()} />
-            </label>
+            <div>
+              <label>Save this secret before closing or refreshing.
+                <input type={revealed ? 'text' : 'password'} autoComplete="off" readOnly
+                  value={config.secret} onFocus={e => e.target.select()} />
+              </label>
+              <button className="btn secondary btn-small" onClick={() => setRevealed(!revealed)}>
+                {revealed ? 'Hide secret' : 'Reveal secret to copy'}
+              </button>
+            </div>
           )}
           {config.latest && <p>Latest run · PR #{config.latest.number} · {config.latest.status}</p>}
         </>

@@ -1,3 +1,4 @@
+import ReportDownload from './ReportDownload'
 import React, { useState, useEffect, useRef } from 'react'
 import { api, API_BASE } from '../api'
 
@@ -470,6 +471,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
           </div>
 
           <div className="topbar-right">
+            <ReportDownload repo={repo} prNumber={prNumber} report={currentReviewData} />
             <button className="topbar-button secondary" onClick={() => copyToClipboard(currentReviewData?.summary || '')}>
               Copy Summary
             </button>

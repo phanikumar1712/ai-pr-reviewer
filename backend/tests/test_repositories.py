@@ -46,3 +46,20 @@ class TestRepositoryRoutes(unittest.IsolatedAsyncioTestCase):
         with patch.object(SyncJob, "create", side_effect=RuntimeError), self.assertRaises(RuntimeError):
             await routes.connect_repo(routes.ConnectRepoRequest(full_name="a/b"), self.user)
         self.assertFalse(Repository.select().exists())
+
+    async def test_repository_operations_are_scoped_to_the_owner(self):
+        other = User.create(github_id=2, login="guest", access_token_encrypted="other")
+        repo = Repository.create(user=self.user, full_name="a/b", owner="a", name="b",
+                                 html_url="https://github.com/a/b")
+        SyncJob.create(repository=repo)
+        self.assertEqual(routes.list_connected(other)["repos"], [])
+        for handler in (routes.sync_status, routes.disconnect_repo):
+            with self.assertRaises(HTTPException) as error:
+                handler(repo.id, other)
+            self.assertEqual(error.exception.status_code, 404)
+        with self.assertRaises(HTTPException) as error:
+            await routes.repo_pulls(repo.id, "open", 1, other)
+        self.assertEqual(error.exception.status_code, 404)
+        self.assertEqual(routes.sync_status(repo.id, self.user)["job"]["status"], "queued")
+        routes.disconnect_repo(repo.id, self.user)
+        self.assertFalse(SyncJob.select().exists())

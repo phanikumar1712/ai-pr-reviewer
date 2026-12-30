@@ -22,3 +22,12 @@ def save_report(user_id, url, report):
 
 def read_report(row):
     return ReviewResponse.model_validate_json(decrypt_token(row.encrypted_report))
+
+
+def latest_revision(user_id, url):
+    repo, number = identity(url)
+    return (SavedReview.select(SavedReview.head_sha)
+            .where(SavedReview.user == user_id, SavedReview.repo == repo,
+                   SavedReview.number == number, SavedReview.complete,
+                   SavedReview.head_sha.is_null(False))
+            .order_by(SavedReview.id.desc()).scalar())

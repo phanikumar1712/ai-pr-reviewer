@@ -42,3 +42,18 @@ class TestHistory(unittest.TestCase):
         self.assertEqual(page["reviews"][0]["id"], 11)
         self.assertNotIn("encrypted_report", page["reviews"][0])
         self.assertEqual(list_reviews(2, self.user)["reviews"][0]["repo"], "org/demo")
+
+    def test_baseline_skips_partial_truncated_and_unrelated_reviews(self):
+        from app.services.history import latest_revision
+
+        self.report.head_sha = "a" * 40
+        save_report(self.user.id, self.url, self.report)
+        self.report.head_sha = "b" * 40
+        save_report(self.other.id, self.url, self.report)
+        save_report(self.user.id, self.url.replace("/4/", "/5/"), self.report)
+        self.report.failed_agents = ["quality"]
+        save_report(self.user.id, self.url, self.report)
+        self.report.failed_agents = []
+        self.report.truncated = True
+        save_report(self.user.id, self.url, self.report)
+        self.assertEqual(latest_revision(self.user.id, self.url), "a" * 40)

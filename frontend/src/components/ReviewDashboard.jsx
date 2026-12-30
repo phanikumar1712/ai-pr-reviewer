@@ -309,10 +309,20 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
     }
   }
 
-  // Handle suggestion copying
-  const copyToClipboard = (text) => {
-    navigator.clipboard.writeText(text)
-    alert('Code suggestion copied to clipboard!')
+  const [copyStatus, setCopyStatus] = useState('')
+  useEffect(() => {
+    if (!copyStatus) return
+    const timer = setTimeout(() => setCopyStatus(''), 3000)
+    return () => clearTimeout(timer)
+  }, [copyStatus])
+
+  async function copyToClipboard(text) {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopyStatus('Copied to clipboard')
+    } catch {
+      setCopyStatus('Copy failed. Select the text and copy it manually.')
+    }
   }
 
   if (loadingReview) {
@@ -463,6 +473,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
           </div>
 
           <div className="topbar-right">
+            {copyStatus && <div className="copy-status" role="status">{copyStatus}</div>}
             <ReportDownload repo={repo} prNumber={prNumber} report={currentReviewData} />
             <button className="topbar-button secondary" onClick={() => copyToClipboard(currentReviewData?.summary || '')}>
               Copy Summary

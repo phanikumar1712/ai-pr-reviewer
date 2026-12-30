@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Depends
-from pydantic import BaseModel
-from typing import List, Dict
+from pydantic import BaseModel, Field, StringConstraints
+from typing import Annotated, List, Dict
 from sse_starlette.sse import EventSourceResponse
 
 from app.core.logging import logger
@@ -16,9 +16,9 @@ router = APIRouter()
 
 
 class ChatRequest(BaseModel):
-    message: str
-    history: List[Dict] = []
-    issues: List[Dict] = []
+    message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+    history: List[Dict] = Field(default_factory=list)
+    issues: List[Dict] = Field(default_factory=list)
 
 
 @router.post("/review", response_model=ReviewResponse)

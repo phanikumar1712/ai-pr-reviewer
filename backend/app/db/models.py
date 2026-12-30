@@ -67,3 +67,19 @@ class SyncJob(BaseModel):
     started_at = DateTimeField(null=True)
     finished_at = DateTimeField(null=True)
     created_at = DateTimeField(default=utcnow)
+
+
+class SavedReview(BaseModel):
+    user = ForeignKeyField(User, backref="reviews", on_delete="CASCADE")
+    repo = CharField()
+    number = IntegerField()
+    head_sha = CharField(null=True)
+    baseline_sha = CharField(null=True)
+    source = CharField(default="manual")
+    complete = BooleanField()
+    issue_count = IntegerField()
+    encrypted_report = TextField()
+    created_at = DateTimeField(default=utcnow)
+
+    class Meta:
+        indexes = ((("user", "repo", "number", "id"), False),)

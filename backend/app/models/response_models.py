@@ -36,3 +36,9 @@ class ReviewResponse(BaseModel):
     issues: List[Issue]
     failed_agents: list[str] = Field(default_factory=list)
     github_error: str | None = None
+    head_sha: str | None = None
+    baseline_sha: str | None = None
+    source: str = "manual"
+    truncated: bool = False
+    submitted: bool = False
+    history_error: bool = False

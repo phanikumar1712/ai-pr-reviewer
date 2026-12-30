@@ -25,3 +25,10 @@ def settings_for_pr(user_id, url):
     name, _ = identity(url)
     repo = Repository.get_or_none(Repository.user == user_id, fn.LOWER(Repository.full_name) == name)
     return load_settings(repo.id) if repo else Preferences()
+
+
+def available_models():
+    from app.core.config import REVIEW_MODELS
+    from app.core.constants import OPENROUTER_MODEL
+
+    return list(dict.fromkeys([OPENROUTER_MODEL, *REVIEW_MODELS]))

@@ -23,3 +23,7 @@ WEBHOOK_BASE_URL = os.getenv("WEBHOOK_BASE_URL") or BACKEND_URL
 DATABASE_PATH = os.getenv("DATABASE_PATH", os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "app_data.db"))
 
 
+# Additional model IDs are configured by the server operator.
+REVIEW_MODELS = tuple(dict.fromkeys(
+    item.strip() for item in os.getenv("REVIEW_MODELS", "").split(",") if item.strip()
+))

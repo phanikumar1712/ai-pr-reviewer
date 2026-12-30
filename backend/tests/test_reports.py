@@ -24,3 +24,10 @@ class TestReports(unittest.TestCase):
         second = finding(code_snippet="other location")
         issues = merge_issues([], [first, finding(), second], [], [], [])
         self.assertEqual(issues, [first, second])
+
+    def test_stats_combine_labels_with_extra_spaces_or_different_case(self):
+        from app.visualizer.review_output import build_stats
+
+        stats = build_stats([finding(), finding(severity=" low ", category="Quality")])
+        self.assertEqual(stats["by_severity"], {"LOW": 2})
+        self.assertEqual(stats["by_category"], {"QUALITY": 2})

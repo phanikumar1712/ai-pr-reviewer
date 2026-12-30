@@ -9,8 +9,8 @@ def build_stats(issues: list[Issue]) -> dict:
     files = set()
 
     for issue in issues:
-        by_severity[issue.severity] += 1
-        by_category[issue.category] += 1
+        by_severity[issue.severity.strip().upper()] += 1
+        by_category[issue.category.strip().upper()] += 1
         files.add(issue.file)
 
     return {

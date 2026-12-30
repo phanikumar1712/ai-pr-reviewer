@@ -8,3 +8,10 @@
 .review-settings form, .review-settings label { display: grid; gap: 10px; }
 .review-settings [role=status] { color: var(--text-muted); font-size: .86rem; }
 .review-settings textarea { min-height: 6rem; }
+.model-choices {
+  display: grid; gap: 16px; min-width: 0; margin: 10px 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  border: 1px solid var(--border-medium); border-radius: 10px; padding: 14px;
+}
+.model-choices legend { padding-inline: 6px; font-weight: 600; }
+.model-choices select { text-overflow: ellipsis; }

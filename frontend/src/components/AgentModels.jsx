@@ -8,7 +8,7 @@ export default function AgentModels({ config, models, disabled, onChange }) {
 
   function choose(agent, value) {
     const next = { ...models }
-    if (value) next[agent] = value
+    if (value && value !== defaultModel) next[agent] = value
     else delete next[agent]
     onChange(next)
   }
@@ -19,7 +19,7 @@ export default function AgentModels({ config, models, disabled, onChange }) {
       {config.agents.map(agent => (
         <label key={agent}>
           {agent[0].toUpperCase() + agent.slice(1)}
-          <select value={models[agent] === defaultModel ? '' : models[agent] || ''}
+          <select value={choices.includes(models[agent]) ? models[agent] : ''}
             onChange={event => choose(agent, event.target.value)}>
             <option value="">Default · {defaultModel}</option>
             {choices.map(model => <option key={model}>{model}</option>)}

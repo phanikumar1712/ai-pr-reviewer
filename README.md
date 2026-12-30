@@ -313,6 +313,10 @@ Visit **http://127.0.0.1:5173** in your browser. (If you open `localhost`, `main
 | `GET` | `/repos/{id}/pulls` | List PRs for a repo |
 | `DELETE` | `/repos/{id}` | Disconnect repo |
 
+### Repository pagination
+
+Both `GET /repos/available` and `GET /repos/{id}/pulls` accept a one-based `page` and return `has_next` from GitHub’s pagination links. Repository search filters the requested page. The pull request endpoint accepts `state=open`, `state=closed` or `state=all`.
+
 ### Example: Review a PR
 
 In the browser, choose **Quick Review** and enter a GitHub PR URL or `owner/repo #42`. The same form opens from a connected repository. Preview mode is selected by default. Check **Submit the review to GitHub** only if you want the app to approve the PR or request changes. **Export JSON** downloads the report to your device.

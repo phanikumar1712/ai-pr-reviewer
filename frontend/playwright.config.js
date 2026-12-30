@@ -4,7 +4,7 @@ const baseURL = 'http://127.0.0.1:5198'
 
 export default defineConfig({
   testDir: './e2e',
-  workers: 2,
+  workers: 1,
   use: { baseURL, channel: 'chromium', reducedMotion: 'reduce' },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1366, height: 900 } } },

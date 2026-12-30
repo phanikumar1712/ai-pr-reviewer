@@ -5,8 +5,8 @@ export default function ReviewRisk({ report }) {
   if (!risk) return null
   const overrides = Object.entries(models)
   return (
-    <section className="risk-card" data-level={risk.level} aria-label="Risk assessment">
-      <h4>Review risk <span>{risk.level}</span></h4>
+    <section className="risk-card panel" data-level={risk.level} aria-label="Risk assessment">
+      <h2>Review risk <span>{risk.level}</span></h2>
       <ul>{risk.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>
       <small>Based on reported findings and review coverage. Check the code before merging.</small>
       {(customRules || overrides.length > 0) && (

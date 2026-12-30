@@ -1,8 +1,7 @@
-import ReviewRisk from './ReviewRisk'
+import ReviewInsights from './ReviewInsights'
 import FixPatch from './FixPatch'
 import FindingFilters from './FindingFilters'
 import { fileLabels, filterFindings } from '../findings.mjs'
-import { scoreReview } from '../reviewScore.mjs'
 import ReportDownload from './ReportDownload'
 import React, { useState, useEffect } from 'react'
 import ReviewChat from './ReviewChat'
@@ -23,17 +22,6 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
   const incomplete = failedAgents.length > 0 || currentReviewData?.truncated
   const labels = fileLabels(files)
   const activeFile = files[selectedFileIndex] || null
-
-  const { score, criticalCount, warningCount, hintCount } = scoreReview(
-    currentReviewData?.stats?.by_severity
-  )
-  const totalIssues = currentReviewData?.stats?.total_issues ?? 0
-  const scoreLabel = score >= 90 ? 'Excellent' : score >= 75 ? 'Good' : score >= 50 ? 'Fair' : 'Needs Work'
-
-  // Calculate SVG circle properties
-  const radius = 58
-  const circumference = 2 * Math.PI * radius
-  const strokeDashoffset = circumference - (circumference * score) / 100
 
   const [copyStatus, setCopyStatus] = useState('')
   useEffect(() => {
@@ -290,99 +278,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
 
           {/* Insights Panel (Clay/Beige background) */}
           <aside className="insights-column">
-            <ReviewRisk report={currentReviewData} />
-            {/* Score Ring Widget */}
-            {!incomplete && !currentReviewData?.baseline_sha && <div className="score-widget">
-              <div className="score-ring">
-                <svg viewBox="0 0 128 128">
-                  <circle className="ring-bg" cx="64" cy="64" r={radius} />
-                  <circle
-                    className="ring-fill"
-                    cx="64"
-                    cy="64"
-                    r={radius}
-                    style={{
-                      strokeDasharray: circumference,
-                      strokeDashoffset: strokeDashoffset
-                    }}
-                  />
-                </svg>
-                <div className="score-label">
-                  <span>{score}</span>
-                  <small>{scoreLabel}</small>
-                </div>
-              </div>
-              <h4>Review Quality Score</h4>
-              <p>PR scored {score}/100. Lower scores indicate more critical recommendations.</p>
-            </div>}
-
-            {/* Severity Distribution Widgets */}
-            <div className="stats-grid">
-              <div className="stat-card danger">
-                <span>{criticalCount}</span>
-                <small>Critical / High</small>
-              </div>
-              <div className="stat-card secondary">
-                <span>{warningCount}</span>
-                <small>Medium / Warning</small>
-              </div>
-              <div className="stat-card tertiary">
-                <span>{hintCount}</span>
-                <small>Low / Info</small>
-              </div>
-            </div>
-
-            {/* Executive Summary */}
-            <div className="summary-card">
-              {currentReviewData?.summary_fallback && (
-                <p role="status">The summary model was unavailable. Showing the finding count instead.</p>
-              )}
-              <h4>
-                <span className="material-symbols-outlined summary-icon">summarize</span>
-                Executive Summary
-              </h4>
-              {(() => {
-                const raw = (currentReviewData?.summary || '').trim()
-                if (!raw) return <p>No review summary provided.</p>
-
-                const lines = raw.split('\n').map(l => l.trim()).filter(Boolean)
-                const bullets = lines.filter(l => l.startsWith('- ') || l.startsWith('• '))
-                const recLine = lines.find(l => /^recommendation:/i.test(l))
-                const verdict = lines.find(l => !l.startsWith('- ') && !l.startsWith('• ') && !/^recommendation:/i.test(l))
-
-                // Fallback: unstructured summary from older reviews
-                if (!bullets.length && !recLine) return <p>{raw}</p>
-
-                return (
-                  <div className="summary-body">
-                    {verdict && <p className="summary-verdict">{verdict}</p>}
-                    {bullets.length > 0 && (
-                      <ul className="summary-points">
-                        {bullets.map((b, i) => (
-                          <li key={i}>{b.replace(/^[-•]\s*/, '')}</li>
-                        ))}
-                      </ul>
-                    )}
-                    {recLine && (
-                      <div className="summary-recommendation">
-                        <span className="material-symbols-outlined">arrow_forward</span>
-                        <span>{recLine.replace(/^recommendation:\s*/i, '')}</span>
-                      </div>
-                    )}
-                  </div>
-                )
-              })()}
-            </div>
-
-            {/* Analysis Timeline */}
-            <div className="timeline-card">
-              <h4>Analysis Timeline</h4>
-              <div className="timeline-step done"><span />Fetched PR Data</div>
-              <div className="timeline-step done"><span />Parsed Diff Tree</div>
-              <div className="timeline-step done"><span />Ran AI Review Agents</div>
-              <div className="timeline-step done"><span />Completed Audit Report</div>
-            </div>
-
+            <ReviewInsights report={currentReviewData} incomplete={incomplete} />
             <ReviewChat files={allFiles} />
           </aside>
         </main>

@@ -8,10 +8,11 @@ import ReviewDashboard from './components/ReviewDashboard'
 import { useAuth } from './context/AuthContext'
 
 export default function App() {
-  const { user, loading, login } = useAuth()
+  const { user, loading, error, login } = useAuth()
   const [repoRefreshKey, setRepoRefreshKey] = useState(0)
   const [activeReview, setActiveReview] = useState(null)
 
+  const [authFailed, setAuthFailed] = useState(false)
   const [reviewInput, setReviewInput] = useState(null)
 
   function handleReviewStart(repo, number) {
@@ -22,8 +23,11 @@ export default function App() {
     // Surface OAuth failures from the callback redirect (?auth_error=1)
     const params = new URLSearchParams(window.location.search)
     if (params.get('auth_error')) {
-      alert('GitHub sign-in failed. Please try again.')
-      window.history.replaceState({}, '', window.location.pathname)
+      setAuthFailed(true)
+      params.delete('auth_error')
+      const url = new URL(window.location.href)
+      url.search = params.toString()
+      window.history.replaceState({}, '', url)
     }
   }, [])
 
@@ -44,6 +48,9 @@ export default function App() {
   return (
     <div className="app-root">
       <Header />
+      {(error || authFailed) && <div role="alert" className="container error-banner">
+        {error || 'GitHub sign-in failed. Please try again.'}
+      </div>}
       {reviewInput !== null && (
         <ReviewForm signedIn={Boolean(user)} initialValue={reviewInput} onCancel={() => setReviewInput(null)}
           onStart={target => { setReviewInput(null); setActiveReview(target) }} />

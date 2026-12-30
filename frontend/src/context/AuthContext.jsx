@@ -7,11 +7,18 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
 
+  const [error, setError] = useState('')
+
   useEffect(() => {
-    api('/auth/me')
-      .then(setUser)
-      .catch(() => setUser(null))
-      .finally(() => setLoading(false))
+    const controller = new AbortController()
+    const { signal } = controller
+    api('/auth/me', { signal })
+      .then(account => { if (!signal.aborted) setUser(account) })
+      .catch(err => {
+        if (!signal.aborted && err.status !== 401) setError('Could not check your GitHub session. Reload to try again.')
+      })
+      .finally(() => { if (!signal.aborted) setLoading(false) })
+    return () => controller.abort()
   }, [])
 
   const login = () => {
@@ -21,8 +28,10 @@ export function AuthProvider({ children }) {
   const logout = async () => {
     try {
       await api('/auth/logout', { method: 'POST' })
-    } finally {
       setUser(null)
+      setError('')
+    } catch {
+      setError('Sign out failed. Try again before leaving this device.')
     }
   }
 
@@ -39,7 +48,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, switchAccount }}>
+    <AuthContext.Provider value={{ user, loading, error, login, logout, switchAccount }}>
       {children}
     </AuthContext.Provider>
   )

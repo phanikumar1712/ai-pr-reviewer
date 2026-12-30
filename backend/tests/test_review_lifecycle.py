@@ -57,6 +57,7 @@ class TestReviewLifecycle(unittest.TestCase):
         rows = self.client.get("/reviews").json()["reviews"]
         saved = self.client.get(f"/reviews/{rows[0]['id']}").json()["data"]
         self.assertEqual(saved, result.json())
+        self.assertEqual(saved["risk"]["level"], "high")
         self.assertIn("+fix()", saved["files_with_issues"][0]["issues"][0]["patch"])
         self.head.return_value = "b" * 40
         with patch("app.services.review_service.compare_diff", return_value=DIFF) as compare:
@@ -65,6 +66,8 @@ class TestReviewLifecycle(unittest.TestCase):
         compare.assert_called_once_with(self.payload["pr_url"], "fixture", "a" * 40, "b" * 40)
         self.post.assert_called_once()
         rows = self.client.get("/reviews").json()["reviews"]
+        delta = self.client.get(f"/reviews/{rows[0]['id']}").json()["data"]
+        self.assertEqual(delta["risk"]["level"], "unrated")
         self.assertEqual(rows[0]["baseline_sha"], "a" * 40)
         self.assertEqual(rows[0]["head_sha"], "b" * 40)
         self.assertEqual(len(rows), 2)
@@ -111,6 +114,7 @@ class TestReviewLifecycle(unittest.TestCase):
         self.assertEqual(saved.status_code, 200)
         result = self.client.post("/review", json={**self.payload, "post_to_github": False})
         self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json()["model_overrides"], models)
         choices = [call.kwargs.get("model") for call in self.model.await_args_list]
         self.assertCountEqual(choices, [*models.values(), None, None, None, None])
         self.model.reset_mock()

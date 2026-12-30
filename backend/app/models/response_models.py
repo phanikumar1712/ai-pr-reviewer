@@ -50,3 +50,5 @@ class ReviewResponse(BaseModel):
     submitted: bool = False
     history_error: bool = False
     risk: RiskAssessment | None = None
+    custom_rules: bool = False
+    model_overrides: dict[str, str] = Field(default_factory=dict)

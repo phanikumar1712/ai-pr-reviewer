@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from app.models.preferences import Preferences
 from app.core.constants import MAX_DIFF_LENGTH
 from app.core.logging import logger
+from app.services.risk import assess_risk
 from app.services.history import save_report
 
 
@@ -17,9 +18,6 @@ class ReviewContext:
     preferences: Preferences = field(default_factory=Preferences)
 
     def record(self, url, report):
-        report.head_sha = self.head_sha
-        report.baseline_sha = self.baseline_sha
-        report.source = self.source
         try:
             save_report(self.user_id, url, report)
         except Exception:
@@ -29,6 +27,13 @@ class ReviewContext:
 
 def finalize(report, context, url, diff):
     report.truncated = len(diff) > MAX_DIFF_LENGTH
+    if context:
+        report.head_sha = context.head_sha
+        report.baseline_sha = context.baseline_sha
+        report.source = context.source
+        report.custom_rules = bool(context.preferences.rules)
+        report.model_overrides = context.preferences.models.copy()
+    report.risk = assess_risk(report)
     if context:
         context.record(url, report)
     return report

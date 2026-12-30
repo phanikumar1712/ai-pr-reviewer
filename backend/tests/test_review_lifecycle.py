@@ -79,3 +79,25 @@ class TestReviewLifecycle(unittest.TestCase):
         unchanged = self.client.post("/review", json={**self.payload, "incremental": True})
         self.assertEqual(unchanged.status_code, 409)
         self.model.assert_not_awaited()
+
+    def test_custom_rules_reach_specialists_for_post_and_stream(self):
+        user = User.get()
+        repo = Repository.create(user=user, full_name="team/demo", name="demo",
+                                 owner="team", html_url="url")
+        url = f"/repos/{repo.id}/settings"
+        rule = "Check {module} naming and test coverage"
+        self.assertEqual(self.client.put(url, json={"rules": rule}).status_code, 200)
+        payload = {**self.payload, "post_to_github": False}
+        for method, endpoint, args in [
+            (self.client.post, "/review", {"json": payload}),
+            (self.client.get, "/review/stream", {"params": payload}),
+        ]:
+            self.model.reset_mock()
+            result = method(endpoint, **args)
+            self.assertEqual(result.status_code, 200)
+            self.assertEqual(sum(rule in call.args[0] for call in self.model.await_args_list), 5)
+            self.assertNotIn(rule, result.text)
+        self.assertEqual(self.client.delete(url).status_code, 200)
+        self.model.reset_mock()
+        self.client.post("/review", json=payload)
+        self.assertFalse(any(rule in call.args[0] for call in self.model.await_args_list))

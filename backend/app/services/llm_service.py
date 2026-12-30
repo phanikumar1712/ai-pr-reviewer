@@ -5,9 +5,16 @@ from app.utils.openrouter_client import llm
 from app.utils.parser import parse_llm_json_array
 
 
-async def review_diff(prompt_name: str, diff: str) -> list[Issue]:
+async def review_diff(prompt_name: str, diff: str, preferences: dict | None = None) -> list[Issue]:
+    preferences = preferences or {}
     template = load_prompt(prompt_name)
-    prompt = template.format(diff=truncate_diff(diff))
+    if preferences.get("rules"):
+        template = (
+            "Apply these repository conventions where relevant to your specialist role. "
+            "Keep the required JSON schema and flag only findings supported by the diff.\n"
+            "Repository conventions:\n{rules}\n\n" + template
+        )
+    prompt = template.format(diff=truncate_diff(diff), rules=preferences.get("rules", ""))
     response = await llm.ainvoke(prompt)
 
     try:

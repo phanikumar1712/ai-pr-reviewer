@@ -37,3 +37,30 @@ Use the signed-in session cookie for account features. Direct review requests re
 | `GET /review/stream` | Add `incremental=true` to the query. The terminal event is `complete`, `unchanged` or `error`. |
 
 See [GitHub review payloads](https://docs.github.com/en/rest/pulls/reviews) and [commit comparisons](https://docs.github.com/en/rest/commits/commits#compare-two-commits).
+
+## Repository review settings
+
+Expand a connected repository and open **Review settings**. Enter up to 2,000 characters of conventions and choose **Save settings**. For example, ask reviewers to check that every new API endpoint includes a permissions test. These instructions guide all five specialists in your manual and automatic reviews. They do not enforce a merge policy.
+
+Settings belong to your connection. Another user reviewing the same repository has separate settings. **Reset defaults** removes your rules and model overrides. The next incremental request runs a full preview if the settings differ from your last complete review. Changing settings does not trigger a review by itself.
+
+The backend encrypts saved settings with the session secret. Rules are sent to the selected model providers and can be reflected in generated text. Never put credentials in rules.
+
+### Model selection
+
+The server uses its existing OpenRouter model unless an administrator adds a comma-separated list of additional model IDs to `REVIEW_MODELS` in `backend/.env` and restarts the backend. Use model IDs available to the configured OpenRouter account. Pricing and data handling can vary by model.
+
+Each specialist and the summary agent can use an independent override. Chat keeps the server default. If an override is removed from the server list, that agent returns to the default. The report records model overrides and whether custom rules were enabled. If summary generation fails, a count-only summary preserves the specialist findings.
+
+### Settings API
+
+Authenticated clients can use `GET /repos/{repo_id}/settings` to read the preferences, agent names and enabled models. PUT replaces both settings fields and DELETE restores the defaults.
+
+```json
+{
+  "rules": "Check new endpoints for permissions tests.",
+  "models": {}
+}
+```
+
+To select a model, map an agent name to an approved model ID in `models`. An omitted agent uses the default.

@@ -4,7 +4,7 @@ from app.services.review_context import ReviewContext, finalize
 from app.core.logging import logger
 from app.github.fetch_pr import fetch_pr_diff, parse_pr_url
 from app.github.anchors import annotate, inline_comments
-from app.github.revisions import read_head, compare_diff
+from app.github.revisions import read_head, compare_diff, UnchangedRevision
 from app.services.history import latest_revision
 from app.core.constants import MAX_DIFF_LENGTH
 from app.github.review_pr import create_pr_review
@@ -115,6 +115,9 @@ async def stream_pr_review(
         parsed_files = parse_diff_files(diff)
         initial_state = default_pr_state(pr_url, diff, parsed_files)
         yield {"event": "step", "data": "fetch_diff_done"}
+    except UnchangedRevision as exc:
+        yield {"event": "unchanged", "data": str(exc)}
+        return
     except Exception as e:
         logger.exception("Failed to fetch diff")
         yield {"event": "error", "data": f"Failed to fetch PR diff: {str(e)}"}

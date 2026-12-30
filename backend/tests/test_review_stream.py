@@ -159,3 +159,13 @@ class TestReviewStream(unittest.IsolatedAsyncioTestCase):
         events = [e async for e in stream_pr_review(self.pr_url)]
         self.assertTrue(json.loads(events[-1]["data"])["truncated"])
         self.post.assert_not_called()
+
+    async def test_unchanged_revision_finishes_without_model_calls(self):
+        from app.github.revisions import UnchangedRevision
+
+        with patch("app.services.review_service.load_diff", side_effect=UnchangedRevision("Up to date")):
+            events = [e async for e in stream_pr_review(self.pr_url)]
+        self.assertEqual(events[-1]["event"], "unchanged")
+        for agent in self.agents.values():
+            agent.assert_not_awaited()
+        self.post.assert_not_called()

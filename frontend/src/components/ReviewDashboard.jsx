@@ -39,6 +39,7 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
     github_post: 'pending',
   })
   const [loadingReview, setLoadingReview] = useState(!reviewData)
+  const [unchanged, setUnchanged] = useState(null)
   const [reviewError, setReviewError] = useState(null)
   const [currentReviewData, setCurrentReviewData] = useState(reviewData)
 
@@ -113,6 +114,11 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
     eventSource.addEventListener('agent_failed', (e) => {
       const agentName = e.data
       setStepsStatus(prev => ({ ...prev, [agentName]: 'failed' }))
+    })
+
+    eventSource.addEventListener('unchanged', event => {
+      setUnchanged(event.data)
+      eventSource.close()
     })
 
     eventSource.addEventListener('complete', (e) => {
@@ -375,7 +381,13 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
 
           <main className="workspace-area" style={{ padding: '40px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
             <div style={{ width: '100%', maxWidth: '800px' }}>
-              {reviewError ? (
+              {unchanged ? (
+                <div className="active-review-panel" role="status">
+                  <h3>Already reviewed</h3>
+                  <p>{unchanged}</p>
+                  <button className="btn primary" onClick={onReset}>Back to repositories</button>
+                </div>
+              ) : reviewError ? (
                 <div className="error-banner" style={{ padding: '24px', borderRadius: '16px' }}>
                   <h3 style={{ margin: '0 0 10px 0', color: 'var(--error-red)' }}>Analysis Pipeline Failed</h3>
                   <p style={{ margin: '0 0 20px 0', color: 'var(--text-gray)' }}>{reviewError}</p>

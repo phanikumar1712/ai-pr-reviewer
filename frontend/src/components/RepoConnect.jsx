@@ -10,6 +10,8 @@ export default function RepoConnect({ onConnected, refreshKey }) {
   const [loading, setLoading] = useState(false)
   const [connecting, setConnecting] = useState(null)
   const [error, setError] = useState('')
+  const [retry, setRetry] = useState(0)
+  const [loadError, setLoadError] = useState('')
 
   const [query, setQuery] = useState('')
   const [hasNext, setHasNext] = useState(false)
@@ -17,8 +19,9 @@ export default function RepoConnect({ onConnected, refreshKey }) {
   useEffect(() => {
     const controller = new AbortController()
     const { signal } = controller
+    if (tab !== 'list') return
     setLoading(true)
-    setError('')
+    setLoadError('')
     const params = new URLSearchParams({ page, search: query })
     api('/repos/available?' + params, { signal })
       .then(data => {
@@ -30,11 +33,11 @@ export default function RepoConnect({ onConnected, refreshKey }) {
         if (signal.aborted) return
         setRepos([])
         setHasNext(false)
-        setError(err.message)
+        setLoadError(err.message)
       })
       .finally(() => { if (!signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [page, query, refreshKey])
+  }, [page, query, refreshKey, retry, tab])
 
   function filterPage(event) {
     event.preventDefault()
@@ -64,15 +67,15 @@ export default function RepoConnect({ onConnected, refreshKey }) {
   return (
     <div className="repo-connect">
       <div className="row">
-        <button className={`btn toggle ${tab === 'list' ? 'active' : ''}`} onClick={() => setTab('list')}>
+        <button aria-pressed={tab === 'list'} className={`btn toggle ${tab === 'list' ? 'active' : ''}`} onClick={() => { setTab('list'); setError('') }}>
           My repositories
         </button>
-        <button className={`btn toggle ${tab === 'url' ? 'active' : ''}`} onClick={() => setTab('url')}>
+        <button aria-pressed={tab === 'url'} className={`btn toggle ${tab === 'url' ? 'active' : ''}`} onClick={() => { setTab('url'); setError('') }}>
           Paste a URL
         </button>
       </div>
 
-      {error && <div className="error-banner">{error}</div>}
+      {error && <div role="alert" className="error-banner">{error}</div>}
 
       {tab === 'list' && (
         <div className="repo-picker">
@@ -87,6 +90,9 @@ export default function RepoConnect({ onConnected, refreshKey }) {
             <button className="input-action" type="submit">Filter</button>
           </form>
 
+          {loadError && <div className="bar" role="alert">{loadError}
+            <button className="btn secondary btn-small" onClick={() => setRetry(n => n + 1)}>Retry</button>
+          </div>}
           {loading ? (
             <p className="muted-text">Loading repositories…</p>
           ) : (
@@ -112,7 +118,7 @@ export default function RepoConnect({ onConnected, refreshKey }) {
                   )}
                 </li>
               ))}
-              {!error && repos.length === 0 && <p className="muted-text">No matches on this page.</p>}
+              {!loadError && repos.length === 0 && <li className="muted-text">No matches on this page.</li>}
             </ul>
           )}
 
@@ -127,21 +133,24 @@ export default function RepoConnect({ onConnected, refreshKey }) {
       )}
 
       {tab === 'url' && (
-        <div className="input-group" style={{ marginTop: 16 }}>
+        <form className="input-group" onSubmit={event => {
+          event.preventDefault()
+          if (url.trim()) connect({ url: url.trim() })
+        }}>
           <input
+            aria-label="GitHub repository URL or owner/repo"
             placeholder="https://github.com/owner/repo or owner/repo"
             value={url}
             onChange={e => setUrl(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && url.trim() && connect({ url })}
           />
           <button
             className="input-action"
             disabled={!url.trim() || Boolean(connecting)}
-            onClick={() => connect({ url })}
+            type="submit"
           >
-            {connecting === url ? 'Connecting…' : 'Connect'}
+            {connecting ? 'Connecting…' : 'Connect'}
           </button>
-        </div>
+        </form>
       )}
     </div>
   )

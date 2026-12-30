@@ -1,0 +1,16 @@
+.workspace { max-width: 990px; margin-block: 40px; display: grid; gap: 36px; }
+.workspace > *, .workspace form, .workspace label, .repo-card, .repo-card > *, .repo-option-info, .pr-item-info { min-width: 0; }
+.workspace h2 { margin-bottom: 16px; }
+.workspace h1 { font-size: clamp(1.65rem, 4vw, 2.5rem); }
+.repo-connect, .repo-picker, .repo-list, .repo-card, .repo-card-pulls, #history { display: grid; gap: 16px; }
+.repo-options, .repo-list, .pr-list { list-style: none; padding: 0; }
+.repo-options { max-height: 290px; overflow-y: auto; }
+.repo-option, .pr-item-main, .repo-card-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; }
+.repo-option + .repo-option, .pr-item + .pr-item { border-top: 1px solid var(--border-light); }
+.repo-option-name, .repo-card-name, .pr-title { font-weight: 600; overflow-wrap: anywhere; }
+.repo-option-meta, .pr-meta, .repo-card-meta { display: block; font-size: .85rem; color: var(--text-muted); }
+.input-group { display: flex; gap: 8px; }
+.badge { font-size: .78rem; font-weight: 600; color: var(--text-gray); background: #272d34; border-radius: 14px; padding: 4px 10px; white-space: nowrap; }
+.badge-pending, .badge-syncing { color: #ffce82; background: #352c1e; }
+.badge-synced { color: #87ecbc; background: #173127; }
+.badge-failed { color: var(--error-red); background: #341d20; }

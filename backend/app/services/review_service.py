@@ -3,6 +3,7 @@ import asyncio
 from app.services.review_context import ReviewContext, finalize
 from app.core.logging import logger
 from app.github.fetch_pr import fetch_pr_diff, parse_pr_url
+from app.github.anchors import annotate, inline_comments
 from app.github.revisions import read_head
 from app.github.review_pr import create_pr_review
 from app.graph.workflow import graph
@@ -46,32 +47,29 @@ async def run_pr_review(
         folder_tree=result["folder_tree"],
     )
 
-    review_message = generate_review_message(
-        structured["issues"],
-        folder_tree=structured["folder_tree"],
-    )
-    event_type = "REQUEST_CHANGES" if structured["issues"] else "APPROVE"
-
-    github_error = None
-    if post_to_github and not failed_agents:
-        parsed_pr = parse_pr_url(pr_url)
-        try:
-            await asyncio.to_thread(
-                create_pr_review,
-                owner=parsed_pr["owner"],
-                repo=parsed_pr["repo"],
-                pr_number=parsed_pr["pr_number"],
-                body=review_message,
-                event=event_type,
-                token=token,
-            )
-        except Exception as e:
-            logger.warning("Failed to post review to GitHub: %s", e)
-            github_error = str(e)
-
-    structured["github_error"] = github_error
     report = ReviewResponse(**structured, failed_agents=failed_agents)
-    return finalize(report, context, pr_url, diff, post_to_github and not failed_agents and github_error is None)
+    annotate(report, diff)
+    if post_to_github and not failed_agents:
+        await submit(pr_url, token, context, report)
+    return finalize(report, context, pr_url, diff, report.submitted)
+
+
+async def submit(url, token, context, report):
+    pr = parse_pr_url(url)
+    head = context.head_sha if context else None
+    try:
+        if head and head != await asyncio.to_thread(read_head, url, token):
+            raise ValueError("PR changed after analysis. Review again before submitting.")
+        await asyncio.to_thread(
+            create_pr_review, **pr, token=token,
+            body=generate_review_message(report.issues, folder_tree=report.folder_tree),
+            event="REQUEST_CHANGES" if report.issues else "APPROVE",
+            commit_id=head, comments=inline_comments(report) if head else [],
+        )
+        report.submitted = True
+    except Exception as exc:
+        logger.warning("Failed to post review to GitHub: %s", exc)
+        report.github_error = str(exc)
 
 
 async def stream_pr_review(
@@ -193,31 +191,12 @@ async def stream_pr_review(
         folder_tree=state["folder_tree"],
     )
 
-    # Step 6: Post to GitHub
-    github_error = None
+    report = ReviewResponse(**structured, failed_agents=failed_agents)
+    annotate(report, diff)
     if post_to_github and not failed_agents:
         yield {"event": "step", "data": "github_post_start"}
-        parsed_pr = parse_pr_url(pr_url)
-        try:
-            await asyncio.to_thread(
-                create_pr_review,
-                owner=parsed_pr["owner"],
-                repo=parsed_pr["repo"],
-                pr_number=parsed_pr["pr_number"],
-                body=generate_review_message(
-                    structured["issues"],
-                    folder_tree=structured["folder_tree"],
-                ),
-                event="REQUEST_CHANGES" if structured["issues"] else "APPROVE",
-                token=token,
-            )
-        except Exception as e:
-            logger.warning("Failed to post review to GitHub: %s", e)
-            github_error = str(e)
+        await submit(pr_url, token, context, report)
         yield {"event": "step", "data": "github_post_done"}
 
-    structured["github_error"] = github_error
-
-    report = ReviewResponse(**structured, failed_agents=failed_agents)
-    finalize(report, context, pr_url, diff, post_to_github and not failed_agents and github_error is None)
+    finalize(report, context, pr_url, diff, report.submitted)
     yield {"event": "complete", "data": report.model_dump_json()}

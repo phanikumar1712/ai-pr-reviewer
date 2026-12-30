@@ -1,3 +1,4 @@
+import { scoreReview } from '../reviewScore.mjs'
 import ReportDownload from './ReportDownload'
 import React, { useState, useEffect, useRef } from 'react'
 import { api, API_BASE } from '../api'
@@ -151,20 +152,10 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
   const steps = REVIEW_STEPS.filter(step => publish || step.id !== 'github_post')
   const completedSteps = steps.filter(step => ['done', 'failed'].includes(stepsStatus[step.id])).length
 
-  // Calculate severity counts (case-insensitive and summed)
-  const severityMap = {}
-  if (currentReviewData?.stats?.by_severity) {
-    for (const [key, value] of Object.entries(currentReviewData.stats.by_severity)) {
-      severityMap[key.toLowerCase()] = value
-    }
-  }
-  const criticalCount = (severityMap.critical || 0) + (severityMap.high || 0)
-  const warningCount = (severityMap.warning || 0) + (severityMap.medium || 0)
-  const hintCount = (severityMap.info || 0) + (severityMap.low || 0)
-
-  // Calculate score dynamically based on severity weights
+  const { score, criticalCount, warningCount, hintCount } = scoreReview(
+    currentReviewData?.stats?.by_severity
+  )
   const totalIssues = currentReviewData?.stats?.total_issues ?? 0
-  const score = Math.max(0, 100 - (criticalCount * 15 + warningCount * 8 + hintCount * 3))
   const scoreLabel = score >= 90 ? 'Excellent' : score >= 75 ? 'Good' : score >= 50 ? 'Fair' : 'Needs Work'
 
   // Calculate SVG circle properties
@@ -661,15 +652,15 @@ export default function ReviewDashboard({ repo, prNumber, reviewData, publish = 
             <div className="stats-grid">
               <div className="stat-card danger">
                 <span>{criticalCount}</span>
-                <small>Critical</small>
+                <small>Critical / High</small>
               </div>
               <div className="stat-card secondary">
                 <span>{warningCount}</span>
-                <small>Warning</small>
+                <small>Medium / Warning</small>
               </div>
               <div className="stat-card tertiary">
                 <span>{hintCount}</span>
-                <small>Hints/Info</small>
+                <small>Low / Info</small>
               </div>
             </div>
 

@@ -87,3 +87,48 @@
 .finding-filters select {
   flex: 1 1 140px;
 }
+.comparison table {
+  margin-top: 12px;
+  width: 100%;
+  table-layout: fixed;
+  text-align: left;
+  border-spacing: 0;
+  background: var(--bg-input);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 0.84rem;
+}
+.comparison th {
+  padding: 10px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-light);
+}
+.comparison :is(td, th) + :is(td, th) {
+  border-left: 1px solid var(--border-light);
+}
+.comparison td {
+  vertical-align: top;
+  padding: 4px 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+.comparison td::before {
+  content: attr(data-line);
+  color: var(--text-muted);
+  font: 0.75rem var(--font-mono);
+  margin-right: 10px;
+}
+.comparison [data-changed='true'] {
+  color: var(--error-red);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.comparison [data-variant='new'][data-changed='true'] {
+  color: var(--success-green);
+}
+.snippet-pair {
+  display: grid;
+  gap: 14px;
+  margin-top: 12px;
+}

@@ -21,3 +21,6 @@ node_modules/
 # Browser test artifacts
 /frontend/test-results/
 /frontend/playwright-report/
+
+# Local evaluation outputs
+/backend/evaluation/runs/

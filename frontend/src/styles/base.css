@@ -1,16 +1,16 @@
 :root {
   color-scheme: dark;
-  --bg-dark: #0c0e10;
-  --bg-card: #15181c;
-  --bg-input: #101216;
-  --border-light: #292d33;
-  --border-medium: #383e46;
-  --lime: #bcf867;
-  --text-white: #f6f7f8;
-  --text-gray: #c5cbd2;
-  --text-muted: #a0a9b4;
-  --error-red: #ff948d;
-  --success-green: #72e3ad;
+  --bg-dark: light-dark(#f6f8fa, #0c0e10);
+  --bg-card: light-dark(#ffffff, #15181c);
+  --bg-input: light-dark(#f9fbfd, #101216);
+  --border-light: light-dark(#d8e0e6, #292d33);
+  --border-medium: light-dark(#bac6cf, #383e46);
+  --lime: light-dark(#376808, #bcf867);
+  --text-white: light-dark(#162029, #f6f7f8);
+  --text-gray: light-dark(#394958, #c5cbd2);
+  --text-muted: light-dark(#526372, #a0a9b4);
+  --error-red: light-dark(#b52626, #ff948d);
+  --success-green: light-dark(#086347, #72e3ad);
   --font-mono: 'JetBrains Mono', monospace;
   font:
     15px/1.55 Inter,
@@ -19,6 +19,9 @@
   background: var(--bg-dark);
   color: var(--text-white);
   scroll-padding-top: 24px;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 * {
   box-sizing: border-box;
@@ -104,7 +107,7 @@ input[type='checkbox'] {
 }
 input::placeholder,
 textarea::placeholder {
-  color: #939ca8;
+  color: light-dark(#637383, #939ca8);
 }
 textarea {
   resize: vertical;
@@ -146,17 +149,17 @@ summary {
     border-color 0.16s;
 }
 :is(.btn, .input-action):not(:disabled):hover {
-  background: #282d32;
-  border-color: #535962;
+  background: light-dark(#eaf0f5, #282d32);
+  border-color: light-dark(#8795a0, #535962);
 }
 .primary,
 .primary:not(:disabled):hover {
-  color: #111808;
+  color: light-dark(#ffffff, #111808);
   background: var(--lime);
   border-color: var(--lime);
 }
 .primary:not(:disabled):hover {
-  background: #d1ff90;
+  background: light-dark(#294f06, #d1ff90);
 }
 .btn-small,
 .toggle {
@@ -165,9 +168,9 @@ summary {
   min-height: 36px;
 }
 .toggle.active {
-  background: #25311c;
+  background: light-dark(#eaf6d9, #25311c);
   color: var(--lime);
-  border-color: #506638;
+  border-color: light-dark(#89ac61, #506638);
 }
 .muted-text,
 small,
@@ -178,8 +181,8 @@ time {
 [role='alert'] {
   padding: 14px;
   border-radius: 10px;
-  color: #ffb2a9;
-  background: #341d20;
+  color: light-dark(#952424, #ffb2a9);
+  background: light-dark(#ffe9ea, #341d20);
   overflow-wrap: anywhere;
 }
 .panel {

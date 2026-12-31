@@ -1,3 +1,4 @@
+import ThemeToggle from './ThemeToggle'
 import React from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import LoginButton from './LoginButton'
@@ -32,7 +33,10 @@ export default function Header() {
             Docs <ArrowUpRight />
           </a>
         </nav>
-        <LoginButton />
+        <div className="row">
+          <ThemeToggle />
+          <LoginButton />
+        </div>
       </div>
     </header>
   )

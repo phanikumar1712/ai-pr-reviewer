@@ -1,3 +1,4 @@
+import ThemeToggle from './ThemeToggle'
 import React, { useEffect, useRef, useState } from 'react'
 import { Copy, X } from 'lucide-react'
 import useReviewStream from '../hooks/useReviewStream'
@@ -33,9 +34,12 @@ export default function ReviewDashboard({ onReset, ...target }) {
     <>
       <header className="site-header">
         <div className="container bar">
-          <button onClick={onReset} aria-label="Back to repositories">
-            <Brand />
-          </button>
+          <div className="row">
+            <button onClick={onReset} aria-label="Back to repositories">
+              <Brand />
+            </button>
+            <ThemeToggle />
+          </div>
           {report && (
             <div className="row topbar-right">
               <ReportDownload repo={repo} prNumber={prNumber} report={report} />

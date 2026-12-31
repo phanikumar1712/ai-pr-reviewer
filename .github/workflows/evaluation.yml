@@ -1,0 +1,31 @@
+name: Review benchmark
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate golden cases
+        run: python -m evaluation validate
+      - name: Test the scorer without provider credentials
+        run: python -m unittest discover -s tests -p 'test_evaluation*.py' -v
+      - name: Summarize the development baseline
+        run: |
+          python -m evaluation baseline --split dev --out evaluation/runs/ci
+          cat evaluation/runs/ci/summary.md >> "$GITHUB_STEP_SUMMARY"

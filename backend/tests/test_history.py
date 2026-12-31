@@ -57,3 +57,22 @@ class TestHistory(unittest.TestCase):
         self.report.truncated = True
         save_report(self.user.id, self.url, self.report)
         self.assertEqual(latest_revision(self.user.id, self.url), "a" * 40)
+
+    def test_search_filters_all_pages_within_one_account(self):
+        row = save_report(self.user.id, self.url, self.report)
+        row.source = "webhook"
+        row.complete = False
+        row.issue_count = 3
+        row.save()
+        for _ in range(11):
+            save_report(self.user.id, self.url.replace("/4/", "/41/"), self.report)
+
+        filters = dict(q="Org/DEMO #4", source="webhook", status="partial", findings="with")
+        matches = list_reviews(1, self.user, **filters)
+        self.assertEqual([r["id"] for r in matches["reviews"]], [row.id])
+        self.assertFalse(matches["has_next"])
+        self.assertFalse(list_reviews(1, self.other, **filters)["reviews"])
+        for key, value in dict(source="manual", status="complete", findings="without", q="#41").items():
+            self.assertFalse(list_reviews(1, self.user, **{**filters, key: value})["reviews"])
+        self.assertTrue(list_reviews(1, self.user, q="41", findings="without")["has_next"])
+        self.assertFalse(list_reviews(1, self.user, q="%")["reviews"])

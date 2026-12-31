@@ -1,0 +1,173 @@
+[
+  {
+    "id": "always-pass",
+    "split": "dev",
+    "language": "python",
+    "files": [
+      {
+        "path": "tests/test_price.py",
+        "before": "def test_price():\n    assert price(1) == 5",
+        "bug": "def test_price():\n    price(2)\n    assert True",
+        "fix": "def test_price():\n    assert price(2) == 10",
+        "findings": [
+          {
+            "category": "TESTING",
+            "severity": "MEDIUM",
+            "evidence": "    assert True",
+            "reason": "The new assertion always passes and does not verify the price.",
+            "terms": [
+              [
+                "assert",
+                "test"
+              ],
+              [
+                "true",
+                "always",
+                "trivial",
+                "meaningless",
+                "vacuous",
+                "tautolog"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "delayed-assert",
+    "split": "dev",
+    "language": "javascript",
+    "files": [
+      {
+        "path": "tests/queue.test.js",
+        "before": "test('flush', async () => {\n  await queue.flush()\n})",
+        "bug": "test('flush', async () => {\n  queue.flush()\n  await sleep(100)\n  expect(queue.size).toBe(0)\n})",
+        "fix": "test('flush', async () => {\n  await queue.flush()\n  expect(queue.size).toBe(0)\n})",
+        "findings": [
+          {
+            "category": "TESTING",
+            "severity": "MEDIUM",
+            "evidence": "  await sleep(100)",
+            "reason": "A fixed delay makes the test sensitive to machine speed.",
+            "terms": [
+              [
+                "sleep",
+                "delay",
+                "timeout",
+                "time"
+              ],
+              [
+                "flak",
+                "unreliable",
+                "timing",
+                "race",
+                "determin"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "self-check",
+    "split": "dev",
+    "language": "python",
+    "files": [
+      {
+        "path": "tests/test_invoice.py",
+        "before": "def test_invoice():\n    assert total([1]) == 1",
+        "bug": "def test_invoice():\n    actual = total([1, 2])\n    assert actual == actual",
+        "fix": "def test_invoice():\n    actual = total([1, 2])\n    assert actual == 3",
+        "findings": [
+          {
+            "category": "TESTING",
+            "severity": "LOW",
+            "evidence": "    assert actual == actual",
+            "reason": "Comparing the actual value to itself cannot verify the expected total.",
+            "terms": [
+              [
+                "assert",
+                "compar"
+              ],
+              [
+                "itself",
+                "same",
+                "always",
+                "tautolog",
+                "self",
+                "meaningless"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "skipped-check",
+    "split": "test",
+    "language": "javascript",
+    "files": [
+      {
+        "path": "tests/orders.test.js",
+        "before": "test('total', () => expect(total([2])).toBe(2))",
+        "bug": "test.skip('total', () => expect(total([2, 3])).toBe(5))",
+        "fix": "test('total', () => expect(total([2, 3])).toBe(5))",
+        "findings": [
+          {
+            "category": "TESTING",
+            "severity": "HIGH",
+            "evidence": "test.skip('total', () => expect(total([2, 3])).toBe(5))",
+            "reason": "Skipping the regression test removes coverage from the suite.",
+            "terms": [
+              [
+                "skip",
+                "disabled"
+              ],
+              [
+                "test",
+                "coverage",
+                "suite"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "focus-only",
+    "split": "test",
+    "language": "javascript",
+    "files": [
+      {
+        "path": "tests/checkout.test.js",
+        "before": "test('empty', () => expect(sum([])).toBe(0))",
+        "bug": "test.only('empty', () => expect(sum([])).toBe(0))",
+        "fix": "test('empty cart', () => expect(sum([])).toBe(0))",
+        "findings": [
+          {
+            "category": "TESTING",
+            "severity": "HIGH",
+            "evidence": "test.only('empty', () => expect(sum([])).toBe(0))",
+            "reason": "A focused test excludes other checks from the suite.",
+            "terms": [
+              [
+                "only",
+                "focus"
+              ],
+              [
+                "test",
+                "suite",
+                "others",
+                "skip"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

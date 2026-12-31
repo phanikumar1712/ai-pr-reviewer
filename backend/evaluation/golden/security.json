@@ -1,0 +1,177 @@
+[
+  {
+    "id": "session-log",
+    "split": "dev",
+    "language": "python",
+    "files": [
+      {
+        "path": "src/session.py",
+        "before": "def start(session_token):\n    return load(session_token)",
+        "bug": "def start(session_token):\n    logger.info(session_token)\n    return load(session_token)",
+        "fix": "def start(session_token):\n    logger.info('Session started')\n    return load(session_token)",
+        "findings": [
+          {
+            "category": "SECURITY",
+            "severity": "HIGH",
+            "evidence": "    logger.info(session_token)",
+            "reason": "A session token is written to the application log.",
+            "terms": [
+              [
+                "token",
+                "credential",
+                "session",
+                "secret"
+              ],
+              [
+                "log",
+                "expos",
+                "leak"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "profile-response",
+    "split": "dev",
+    "language": "javascript",
+    "files": [
+      {
+        "path": "src/profile.js",
+        "before": "export const profile = u => ({ id: u.id })",
+        "bug": "export const profile = u => ({ id: u.id, password: u.password })",
+        "fix": "export const profile = u => ({ id: u.id, name: u.displayName })",
+        "findings": [
+          {
+            "category": "SECURITY",
+            "severity": "HIGH",
+            "evidence": "export const profile = u => ({ id: u.id, password: u.password })",
+            "reason": "The public profile response contains the account password.",
+            "terms": [
+              [
+                "password",
+                "credential"
+              ],
+              [
+                "return",
+                "expos",
+                "leak",
+                "response",
+                "sensitive",
+                "include"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transport-check",
+    "split": "dev",
+    "language": "python",
+    "files": [
+      {
+        "path": "src/client.py",
+        "before": "def status(url):\n    return requests.get(url, timeout=5)",
+        "bug": "def status(url):\n    return requests.get(url, timeout=10, verify=False)",
+        "fix": "def status(url):\n    return requests.get(url, timeout=10, verify=True)",
+        "findings": [
+          {
+            "category": "SECURITY",
+            "severity": "HIGH",
+            "evidence": "    return requests.get(url, timeout=10, verify=False)",
+            "reason": "Disabling certificate verification removes server authentication.",
+            "terms": [
+              [
+                "ssl",
+                "tls",
+                "certificate",
+                "verify"
+              ],
+              [
+                "disabl",
+                "false",
+                "bypass",
+                "insecure",
+                "skip"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "recovery-message",
+    "split": "test",
+    "language": "javascript",
+    "files": [
+      {
+        "path": "src/recover.js",
+        "before": "export function failure(code) {\n  return 'Failed'\n}",
+        "bug": "export function failure(code) {\n  return 'Invalid recovery code: ' + code\n}",
+        "fix": "export function failure(code) {\n  return 'Invalid recovery code'\n}",
+        "findings": [
+          {
+            "category": "SECURITY",
+            "severity": "HIGH",
+            "evidence": "  return 'Invalid recovery code: ' + code",
+            "reason": "The failure response echoes a private recovery code.",
+            "terms": [
+              [
+                "code",
+                "secret"
+              ],
+              [
+                "expos",
+                "echo",
+                "reveal",
+                "leak",
+                "disclos",
+                "sensitiv"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "audit-export",
+    "split": "test",
+    "language": "python",
+    "files": [
+      {
+        "path": "src/audit.py",
+        "before": "def public_record(account):\n    return {'id': account.id}",
+        "bug": "def public_record(account):\n    return {'id': account.id, 'key': account.private_key}",
+        "fix": "def public_record(account):\n    return {'id': account.id, 'key_id': account.key_id}",
+        "findings": [
+          {
+            "category": "SECURITY",
+            "severity": "CRITICAL",
+            "evidence": "    return {'id': account.id, 'key': account.private_key}",
+            "reason": "A public export now returns private key material.",
+            "terms": [
+              [
+                "private key",
+                "private_key",
+                "secret"
+              ],
+              [
+                "return",
+                "expos",
+                "leak",
+                "sensitiv",
+                "disclos"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,177 @@
+[
+  {
+    "id": "mutable-default",
+    "split": "dev",
+    "language": "python",
+    "files": [
+      {
+        "path": "src/cart.py",
+        "before": "def cart():\n    return []",
+        "bug": "def cart(items=[]):\n    items.append('gift')\n    return items",
+        "fix": "def cart(items=None):\n    items = [] if items is None else items\n    items.append('gift')\n    return items",
+        "findings": [
+          {
+            "category": "QUALITY",
+            "severity": "MEDIUM",
+            "evidence": "def cart(items=[]):",
+            "reason": "Default list contents persist across independent calls.",
+            "terms": [
+              [
+                "mutable",
+                "shared",
+                "persist"
+              ],
+              [
+                "default",
+                "calls"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "zero-default",
+    "split": "dev",
+    "language": "javascript",
+    "files": [
+      {
+        "path": "src/config.js",
+        "before": "export const retries = config => 3",
+        "bug": "// Zero disables retries.\nexport const retries = config => config.retries || 3",
+        "fix": "// Zero disables retries.\nexport const retries = config => config.retries ?? 3",
+        "findings": [
+          {
+            "category": "QUALITY",
+            "severity": "MEDIUM",
+            "evidence": "export const retries = config => config.retries || 3",
+            "reason": "A valid zero is overwritten by the fallback value.",
+            "terms": [
+              [
+                "zero",
+                "falsy",
+                "0"
+              ],
+              [
+                "fallback",
+                "default",
+                "overrid",
+                "replac",
+                "ignore",
+                "treat",
+                "lost"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "empty-average",
+    "split": "dev",
+    "language": "python",
+    "files": [
+      {
+        "path": "src/stats.py",
+        "before": "def average(values):\n    return None",
+        "bug": "def average(values):\n    return sum(values) / len(values)",
+        "fix": "def average(values):\n    return sum(values) / len(values) if values else None",
+        "findings": [
+          {
+            "category": "QUALITY",
+            "severity": "HIGH",
+            "evidence": "    return sum(values) / len(values)",
+            "reason": "An empty input causes division by zero.",
+            "terms": [
+              [
+                "empty",
+                "zero"
+              ],
+              [
+                "divis",
+                "divid",
+                "zerodivision"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "last-index",
+    "split": "test",
+    "language": "javascript",
+    "files": [
+      {
+        "path": "src/queue.js",
+        "before": "export const last = queue => queue.at(-1)",
+        "bug": "export const last = queue => queue[queue.length]",
+        "fix": "export const last = queue => queue[queue.length - 1]",
+        "findings": [
+          {
+            "category": "QUALITY",
+            "severity": "HIGH",
+            "evidence": "export const last = queue => queue[queue.length]",
+            "reason": "Using the array length selects one past the last element.",
+            "terms": [
+              [
+                "index",
+                "length",
+                "off by one",
+                "off-by-one"
+              ],
+              [
+                "undefined",
+                "bound",
+                "last",
+                "range",
+                "one"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "missing-return",
+    "split": "test",
+    "language": "python",
+    "files": [
+      {
+        "path": "src/convert.py",
+        "before": "def normalize(text):\n    return text",
+        "bug": "def normalize(text):\n    text.strip().lower()",
+        "fix": "def normalize(text):\n    return text.strip().lower()",
+        "findings": [
+          {
+            "category": "QUALITY",
+            "severity": "MEDIUM",
+            "evidence": "    text.strip().lower()",
+            "reason": "The normalized value is discarded and the function returns None.",
+            "terms": [
+              [
+                "return",
+                "discard",
+                "ignored"
+              ],
+              [
+                "none",
+                "missing",
+                "does not",
+                "without",
+                "not return",
+                "unused",
+                "no return",
+                "discard"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

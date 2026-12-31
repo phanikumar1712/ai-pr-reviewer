@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review benchmark · {title}</title>
+<style>
+:root {{ color-scheme: dark; font: 15px/1.55 system-ui; background: #0c0e10; color:#edf1f4 }}
+body {{ max-width:1080px; margin:auto; padding:4vw }}
+h1,h2 {{ letter-spacing:-.04em; margin-bottom:.3em }}
+header,small,article {{ color:#b5bec9 }}
+header {{ font:14px monospace; color:#bcf867 }}
+section {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px }}
+article,details,select,input {{ border:1px solid #313843; background:#16191d; padding:14px; border-radius:12px }}
+strong {{ display:block; font-size:26px; color:white }}
+table {{ width:100%; text-align:left; border-collapse:collapse; font-size:clamp(11px,2vw,15px) }}
+th,td {{ padding:8px 3px; border-bottom:1px solid #313843 }}
+meter {{ width:100%; accent-color:#bcf867 }}
+summary {{ cursor:pointer; overflow-wrap:anywhere }}
+summary small {{ float:right; color:#bcf867 }}
+details[data-flags*=missed] small,aside {{ color:#ffb399 }}
+details {{ margin-block:8px }}
+pre {{ overflow:auto; background:#0b0d0f; padding:12px; border-radius:8px }}
+input,select {{ color:white; margin:4px; max-width:90% }}
+</style>
+<header>AI PR REVIEWER / GOLDEN DATASET v{version}</header>
+<h1>{title} · {split}</h1>
+<p>{count} cases · {tp} matches · {fp} extra findings · {fn} missed findings</p>
+<aside>{status}</aside>
+<section>{cards}</section>
+<h2>Detection by group</h2>
+<table><thead><tr><th>Group</th><th>Matched</th><th>Extra</th><th>Missed</th><th colspan="2">F1</th></tr></thead>
+<tbody>{groups}</tbody></table>
+<details><summary>Run details and comparisons</summary><pre>{appendix}</pre></details>
+<h2>Inspect cases</h2>
+<p>Exact means the set of detected findings matched. Severity and line mismatches are evaluated separately.</p>
+<label>Show <select id="kind"><option value="">All cases</option><option>missed</option><option>extra</option><option>mismatch</option><option>failed</option><option>exact</option></select></label>
+<input type="search" aria-label="Search case text" placeholder="Search cases or code" id="search">
+<output id="count" aria-live="polite"></output>
+<main>{cases}</main>
+<script>
+const search = document.querySelector('#search'), kind = document.querySelector('#kind')
+function filter() {{
+  let n=0
+  for (const row of document.querySelectorAll('main details')) {{
+    row.hidden = !row.dataset.flags.includes(kind.value) || !row.textContent.toLowerCase().includes(search.value.toLowerCase())
+    if (!row.hidden) n++
+  }}
+  document.querySelector('#count').textContent = n + ' cases'
+}}
+search.oninput = kind.onchange = filter
+filter()
+</script>
+</html>

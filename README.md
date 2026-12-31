@@ -335,7 +335,7 @@ Both `GET /repos/available` and `GET /repos/{id}/pulls` accept a one-based `page
 
 ### Example: Review a PR
 
-In the browser, choose **Quick Review** and enter a GitHub PR URL or `owner/repo #42`. The same form opens from a connected repository. Preview mode is selected by default. Check **Submit the review to GitHub** only if you want the app to approve the PR or request changes. **Export JSON** downloads the report to your device.
+In the browser, choose **Quick Review** and enter a GitHub PR URL or `owner/repo #42`. The same form opens from a connected repository. Preview mode is selected by default. Check **Submit the review to GitHub** only if you want the app to approve the PR or request changes. Choose **Export PDF**, **Export Markdown** or **Export JSON** to download a report. The [review guide](docs/reviews.md) covers themes, side-by-side code comparisons and history filters.
 
 Direct API calls retain the original posting default. For a preview, pass `post_to_github=false` in the streaming query or use the JSON body below. A preview still fetches the diff and sends it to the configured model provider.
 

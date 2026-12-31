@@ -2,9 +2,21 @@
 
 Sign in with GitHub, then use **Quick Review** or select a connected repository and choose **AI Review**. The browser defaults to preview. Both preview and submission send the diff to the configured model provider.
 
+## Themes and code comparison
+
+The first visit follows the browser's light or dark preference. Use the sun or moon button in either header to switch themes. The browser remembers the selection on this device when local storage is available.
+
+When a finding includes both snippets, the dashboard aligns the original code and suggested fix side by side. Highlighted rows show changes. Numbers are relative to each snippet. Use the finding's line label for the actual file location. Choose **Stack snippets** for more horizontal space. Large rewrites that exceed the comparison limit display stacked automatically.
+
+## Downloading a report
+
+Use **Export PDF** for a paginated document, **Export Markdown** for text with fenced code examples, or **Export JSON** for the full structured payload, including any generated patches. PDF and Markdown include the summary, available risk assessment, completion warnings and findings from every file, even if a dashboard filter hides some findings. Downloads are generated in your browser. The first PDF download loads the renderer and embedded fonts. Exported files may contain private source code.
+
 ## History
 
 Signed-in reviews appear under **Review history**. Refresh to see automatic runs. Open a saved report to inspect it without fetching the PR, running agents or submitting another review. Delete removes the local snapshot only. Disconnecting a repository removes automatic review settings and keeps existing reports.
+
+Search across all pages by repository name, owner or pull request number. For example, enter `team/demo #42` to narrow the results to one pull request. Combine the search with source (manual or webhook), completion status and whether findings were reported. Opening and closing a report keeps your search and page. **Clear filters** returns to the newest reviews.
 
 The server creates the new SQLite tables at startup. Report content is encrypted with a key derived from `SESSION_SECRET`. Set a unique value before use and keep it stable. Repository names, revisions, timestamps and counts are stored as searchable metadata. Saved reports can contain private code. Signed-out reviews are not saved.
 

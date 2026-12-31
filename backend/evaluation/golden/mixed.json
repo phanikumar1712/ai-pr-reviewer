@@ -1,0 +1,93 @@
+[
+  {
+    "id": "checkout-errors",
+    "split": "dev",
+    "language": "python",
+    "files": [
+      {
+        "path": "checkout.py",
+        "before": "def change(total, paid):\n    return paid - total",
+        "bug": "def change(total, paid):\n    return total - paid",
+        "fix": "def change(total, paid):\n    amount = paid - total\n    return amount",
+        "findings": [
+          {
+            "category": "QUALITY", "severity": "HIGH", "evidence": "    return total - paid",
+            "reason": "The subtraction is reversed, so positive change becomes negative.",
+            "terms": [["subtract", "change", "paid"], ["reverse", "negative", "wrong", "incorrect", "sign"]]
+          }
+        ]
+      },
+      {
+        "path": "tests/test_checkout.py",
+        "before": "def test_change():\n    assert change(2, 2) == 0",
+        "bug": "def test_change():\n    assert change(2, 5) != 0",
+        "fix": "def test_change():\n    assert change(2, 5) == 3",
+        "findings": [
+          {
+            "category": "TESTING", "severity": "MEDIUM", "evidence": "    assert change(2, 5) != 0",
+            "reason": "A nonzero assertion accepts a result with the wrong sign.",
+            "terms": [["assert", "test"], ["nonzero", "non-zero", "exact", "weak", "!= 0", "negative", "expected"]]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "two-conversions",
+    "split": "test",
+    "language": "javascript",
+    "files": [
+      {
+        "path": "src/units.js",
+        "before": "export const minutes = hours => hours * 60",
+        "bug": "export const minutes = hours => hours * 100\nexport const meters = km => km / 1000",
+        "fix": "export const minutes = hours => hours * 60\nexport const meters = km => km * 1000",
+        "findings": [
+          {
+            "category": "QUALITY", "severity": "HIGH", "evidence": "export const minutes = hours => hours * 100",
+            "reason": "An hour has sixty minutes, not one hundred.",
+            "terms": [["minute", "hour"], ["60", "100", "sixty"]]
+          },
+          {
+            "category": "QUALITY", "severity": "HIGH", "evidence": "export const meters = km => km / 1000",
+            "reason": "Kilometers must be multiplied by 1000 to obtain meters.",
+            "terms": [["km", "meter", "metre"], ["1000", "multip", "divid", "division"]]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "directory-update",
+    "split": "test",
+    "language": "python",
+    "files": [
+      {
+        "path": "public.py",
+        "before": "def directory(person):\n    return person.display_name",
+        "bug": "def directory(person):\n    return person.display_name, person.ssn",
+        "fix": "def directory(person):\n    return person.display_name, person.department",
+        "findings": [
+          {
+            "category": "SECURITY", "severity": "CRITICAL", "evidence": "    return person.display_name, person.ssn",
+            "reason": "The directory publishes a person's private identifier.",
+            "terms": [["ssn", "social security"], ["return", "expos", "leak", "publish", "disclos", "sensitiv"]]
+          }
+        ]
+      },
+      {
+        "path": "lookup.py",
+        "before": "def find_people(ids):\n    return []",
+        "bug": "def find_people(ids):\n    return [database.fetch_person(i) for i in ids]",
+        "fix": "def find_people(ids):\n    return database.fetch_people(ids)",
+        "findings": [
+          {
+            "category": "PERFORMANCE", "severity": "HIGH", "evidence": "    return [database.fetch_person(i) for i in ids]",
+            "reason": "The lookup performs a separate database operation for each identifier.",
+            "terms": [["database", "query", "queries", "n+1"], ["loop", "each", "multiple", "batch", "n+1"]]
+          }
+        ]
+      }
+    ]
+  }
+]

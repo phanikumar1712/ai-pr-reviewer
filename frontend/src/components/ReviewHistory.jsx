@@ -1,9 +1,15 @@
+import HistoryFilters from './HistoryFilters'
 import Pagination from './Pagination'
 import React, { useEffect, useState } from 'react'
 import { api } from '../api'
 
-export default function ReviewHistory({ onOpen }) {
-  const [page, setPage] = useState(1)
+export default function ReviewHistory({ onOpen, filters, onChange }) {
+  const { page, q, ...options } = filters
+  const params = new URLSearchParams({ page })
+  if (q?.trim()) params.set('q', q.trim())
+  for (const [key, value] of Object.entries(options)) if (value) params.set(key, value)
+  const filtered = params.size > 1
+  const query = params.toString()
   const [version, refresh] = useState(0)
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
@@ -14,17 +20,25 @@ export default function ReviewHistory({ onOpen }) {
     const { signal } = controller
     setData(null)
     setError('')
-    api('/reviews?page=' + page, { signal })
-      .then((result) => {
-        if (signal.aborted) return
-        if (!result.reviews.length && page > 1) setPage(page - 1)
-        else setData(result)
-      })
-      .catch((err) => {
-        if (!signal.aborted) setError(err.message)
-      })
-    return () => controller.abort()
-  }, [page, version])
+    const timer = setTimeout(
+      () => {
+        api('/reviews?' + query, { signal })
+          .then((result) => {
+            if (signal.aborted) return
+            if (!result.reviews.length && page > 1) onChange((previous) => ({ ...previous, page: page - 1 }))
+            else setData(result)
+          })
+          .catch((err) => {
+            if (!signal.aborted) setError(err.message)
+          })
+      },
+      q?.trim() ? 250 : 0,
+    )
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [page, version, query, onChange, q])
 
   async function select(id, remove = false) {
     if (remove && !window.confirm('Delete this saved report? This cannot be undone.')) return
@@ -52,9 +66,12 @@ export default function ReviewHistory({ onOpen }) {
           Refresh history
         </button>
       </div>
+      <HistoryFilters filters={filters} onChange={onChange} />
       {error && <p role="alert">{error}</p>}
       {!data && !error && <p role="status">Loading history…</p>}
-      {data?.reviews.length === 0 && <p>Your signed-in reviews will appear here.</p>}
+      {data?.reviews.length === 0 && (
+        <p>{filtered ? 'No reviews match your filters.' : 'Your signed-in reviews will appear here.'}</p>
+      )}
       <ul className="repo-list">
         {data?.reviews.map((row) => (
           <li key={row.id} className="history-item panel">
@@ -89,7 +106,7 @@ export default function ReviewHistory({ onOpen }) {
         page={page}
         hasNext={data?.has_next}
         disabled={busy || !data}
-        onPage={setPage}
+        onPage={(page) => onChange({ ...filters, page })}
       />
     </section>
   )

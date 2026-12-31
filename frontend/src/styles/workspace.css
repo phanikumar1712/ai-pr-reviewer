@@ -176,3 +176,18 @@
 .destructive:hover {
   color: var(--error-red);
 }
+.history-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block: 16px;
+}
+.history-filters input {
+  flex: 2 1 225px;
+}
+.history-filters select {
+  flex: 1 1 145px;
+}
+.history-filters .btn {
+  flex: 1 0 auto;
+}

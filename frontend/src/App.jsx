@@ -11,6 +11,7 @@ import { useAuth } from './context/AuthContext'
 export default function App() {
   const { user, loading, error, login } = useAuth()
   const [repoRefreshKey, setRepoRefreshKey] = useState(0)
+  const [historyFilters, setHistoryFilters] = useState({ page: 1 })
   const [activeReview, setActiveReview] = useState(null)
   const refreshRepos = () => setRepoRefreshKey((k) => k + 1)
 
@@ -91,7 +92,7 @@ export default function App() {
                 onReviewStart={handleReviewStart}
               />
             </section>
-            <ReviewHistory onOpen={setActiveReview} />
+            <ReviewHistory filters={historyFilters} onChange={setHistoryFilters} onOpen={setActiveReview} />
           </div>
         ) : (
           <>

@@ -7,7 +7,7 @@ body:has(dialog[open]) {
   border: 1px solid var(--border-medium);
   border-radius: 18px;
   background: var(--bg-card);
-  box-shadow: 0 24px 100px #0009;
+  box-shadow: 0 24px 100px light-dark(#182a4026, #0009);
 }
 .review-dialog::backdrop {
   background: #050608bf;
@@ -41,5 +41,5 @@ body:has(dialog[open]) {
   padding-top: 18px;
 }
 .publish-note {
-  color: #ffca75;
+  color: light-dark(#854c00, #ffca75);
 }

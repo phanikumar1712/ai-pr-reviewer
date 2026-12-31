@@ -72,23 +72,23 @@
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--text-gray);
-  background: #272d34;
+  background: light-dark(#e7edf4, #272d34);
   border-radius: 14px;
   padding: 4px 10px;
   white-space: nowrap;
 }
 .badge-pending,
 .badge-syncing {
-  color: #ffce82;
-  background: #352c1e;
+  color: light-dark(#814600, #ffce82);
+  background: light-dark(#fff1cf, #352c1e);
 }
 .badge-synced {
-  color: #87ecbc;
-  background: #173127;
+  color: light-dark(#085c3b, #87ecbc);
+  background: light-dark(#dcf7e9, #173127);
 }
 .badge-failed {
   color: var(--error-red);
-  background: #341d20;
+  background: light-dark(#ffe9ea, #341d20);
 }
 .repo-card-main {
   text-align: left;

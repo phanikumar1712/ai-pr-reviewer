@@ -65,7 +65,7 @@
   border-radius: 14px;
   background: var(--bg-card);
   border: 1px solid var(--border-medium);
-  box-shadow: 0 12px 40px #0007;
+  box-shadow: 0 12px 40px light-dark(#182a401c, #0007);
 }
 .user-dropdown > * {
   display: block;
@@ -122,13 +122,13 @@
   margin-bottom: 28px;
 }
 .example {
-  border: 1px solid #3c4345;
-  background: #121518;
+  border: 1px solid light-dark(#c6d2d9, #3c4345);
+  background: light-dark(#ffffff, #121518);
   border-radius: 18px;
   overflow: hidden;
   min-width: 0;
   box-shadow:
-    0 24px 70px #0008,
+    0 24px 70px light-dark(#182a401c, #0008),
     0 0 88px #a4f7530a;
 }
 .example-bar,
@@ -141,7 +141,7 @@
 }
 .example-bar {
   padding: 19px 22px;
-  background: #1c2024;
+  background: light-dark(#eef3f6, #1c2024);
   border-bottom: 1px solid var(--border-medium);
 }
 .example-bar svg,
@@ -178,23 +178,23 @@
 .example-code i {
   display: inline-block;
   width: 3em;
-  color: #a4aeba;
+  color: light-dark(#506379, #a4aeba);
   font-style: normal;
   user-select: none;
 }
 .removed {
   background: #ff6a6a12;
-  color: #ffaaa3;
+  color: light-dark(#a32623, #ffaaa3);
 }
 .added {
   background: #98f46112;
-  color: #bbf792;
+  color: light-dark(#29600f, #bbf792);
 }
 .annotation {
   margin: 14px 20px 4px;
   padding: 16px 18px;
-  background: #1b2020;
-  border: 1px solid #364334;
+  background: light-dark(#f4faed, #1b2020);
+  border: 1px solid light-dark(#c9dab7, #364334);
   border-radius: 12px;
 }
 .annotation span {
@@ -203,7 +203,7 @@
 .annotation p {
   margin-top: 7px;
   font-size: 0.94rem;
-  color: #d7dcde;
+  color: light-dark(#344641, #d7dcde);
   min-height: 3.1em;
 }
 .example-controls {
@@ -249,8 +249,8 @@
   gap: 24px;
   align-items: center;
   justify-content: space-between;
-  background: linear-gradient(110deg, #1d251b, #16191d);
-  border: 1px solid #343d30;
+  background: linear-gradient(110deg, light-dark(#edf7df, #1d251b), light-dark(#ffffff, #16191d));
+  border: 1px solid light-dark(#c3d4bc, #343d30);
   border-radius: 16px;
 }
 .connect-strip p {

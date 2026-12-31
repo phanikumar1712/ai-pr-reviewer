@@ -72,7 +72,7 @@
   color: var(--error-red);
 }
 .metrics dl > div:nth-child(2) dd {
-  color: #ffd08c;
+  color: light-dark(#814600, #ffd08c);
 }
 .risk-card h2 {
   display: flex;
@@ -86,7 +86,7 @@
   color: var(--error-red);
 }
 .risk-card[data-level='moderate'] span {
-  color: #ffd08c;
+  color: light-dark(#814600, #ffd08c);
 }
 .risk-card[data-level='low'] span {
   color: var(--lime);

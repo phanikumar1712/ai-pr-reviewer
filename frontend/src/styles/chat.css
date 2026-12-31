@@ -17,7 +17,7 @@
   border-radius: 10px;
 }
 .chat-log [data-sender='user'] {
-  background: #242e22;
+  background: light-dark(#e9f4df, #242e22);
 }
 .chat-log article > strong {
   display: block;

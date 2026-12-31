@@ -26,18 +26,18 @@
 .severity {
   border-radius: 7px;
   padding: 3px 8px;
-  background: #1d324c;
-  color: #afdaff;
+  background: light-dark(#e5f2ff, #1d324c);
+  color: light-dark(#175587, #afdaff);
   text-transform: uppercase;
   font: 600 0.78rem var(--font-mono);
 }
 .severity:is([data-severity='critical'], [data-severity='high']) {
-  background: #402127;
-  color: #ffa5a2;
+  background: light-dark(#ffe5e8, #402127);
+  color: light-dark(#a31c29, #ffa5a2);
 }
 .severity:is([data-severity='medium'], [data-severity='warning']) {
-  background: #392f1e;
-  color: #ffd08c;
+  background: light-dark(#fff1cf, #392f1e);
+  color: light-dark(#814600, #ffd08c);
 }
 .file-list .btn {
   max-width: 100%;
@@ -49,7 +49,7 @@
   font-size: 0.9rem;
 }
 .panel pre {
-  background: #0b0d0f;
+  background: light-dark(#f7f9fb, #0b0d0f);
   padding: 16px;
   border-radius: 10px;
   border: 1px solid var(--border-light);
@@ -60,11 +60,11 @@
 }
 .snippet[data-variant='old'] pre {
   border-left: 3px solid var(--error-red);
-  color: #ffbcb2;
+  color: light-dark(#982627, #ffbcb2);
 }
 .snippet[data-variant='new'] pre {
   border-left: 3px solid var(--success-green);
-  color: #a4f4d3;
+  color: light-dark(#085c3b, #a4f4d3);
 }
 .patch {
   background: var(--bg-input);

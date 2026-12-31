@@ -9,6 +9,9 @@ from evaluation.matching import match
 from evaluation.predictions import validate
 
 
+SCORING_VERSION = 1
+
+
 def ratio(n, d):
     return n / d if d else None
 
@@ -108,7 +111,7 @@ def evaluate(cases, predictions):
     }
     return {
         "dataset_version": VERSION, "dataset_sha256": fingerprint(cases),
-        "scoring_version": 1, "overall": overall, "by_category": by_category,
+        "scoring_version": SCORING_VERSION, "overall": overall, "by_category": by_category,
         "by_language": {k: scores(v) for k, v in languages.items()},
         "severity_matrix": {k: dict(v) for k, v in severity.items()},
         "failed_agents": dict(failures), "cases": details,

@@ -10,7 +10,7 @@ from app.core.constants import OPENROUTER_MODEL
 from evaluation.baseline import detect
 from evaluation.comparison import compare, gate
 from evaluation.dataset import load_cases, fingerprint, require
-from evaluation.metrics import evaluate
+from evaluation.metrics import SCORING_VERSION, evaluate
 from evaluation.predictions import read_records
 from evaluation.report import summary, html_report
 from evaluation.runner import live_records, prompt_hash
@@ -73,6 +73,8 @@ def main(argv=None):
     previous = None
     if args.compare:
         previous = json.loads(args.compare.read_text(encoding="utf-8"))
+        require(isinstance(previous, dict) and previous.get("scoring_version") == SCORING_VERSION,
+                "Comparison requires the same scoring version")
         require(previous["dataset_sha256"] == fingerprint(cases), "Comparison requires the same dataset and split")
 
     now = datetime.now(timezone.utc)

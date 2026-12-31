@@ -54,7 +54,9 @@ def expand(row):
         require(re.fullmatch(r"[\w./-]+", path) and not path.startswith("/") and ".." not in path, "Invalid path")
         require(path not in paths, "Duplicate path")
         paths.add(path)
-        require(len({change["before"], change["bug"], change["fix"]}) == 3, "Identical variants")
+        variants = [change[name] for name in ("before", "bug", "fix")]
+        require(all(isinstance(code, str) for code in variants), "Expected source text")
+        require(len({tuple(code.splitlines()) for code in variants}) == 3, "Identical variants")
         require(change["findings"], "Missing findings")
     for variant in ("bug", "fix"):
         diff = ""
@@ -87,7 +89,10 @@ def load_cases(root=GOLDEN):
     cases = []
     seen = set()
     for source in sorted(root.glob("*.json")):
-        for row in json.loads(source.read_text(encoding="utf-8")):
+        rows = json.loads(source.read_text(encoding="utf-8"))
+        require(isinstance(rows, list) and rows, f"{source.name}: expected a nonempty array")
+        for row in rows:
+            require(isinstance(row, dict), f"{source.name}: expected a family object")
             try:
                 for case in expand(row):
                     require(case.id not in seen, "Duplicate case ID")

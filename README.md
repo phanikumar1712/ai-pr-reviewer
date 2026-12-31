@@ -293,6 +293,18 @@ Visit **http://127.0.0.1:5173** in your browser. (If you open `localhost`, `main
 
 ---
 
+## Review evaluation
+
+The [evaluation guide](docs/evaluation.md) covers 56 paired Python and JavaScript cases, saved predictions, live specialist reviews and regression checks. Generate a searchable HTML report offline with Python 3.12.
+
+```bash
+cd backend
+python -m evaluation validate
+python -m evaluation baseline --split all
+```
+
+The baseline measures a small rule detector. Live AI evaluation is opt-in and may incur provider charges.
+
 ## 📡 API Reference
 
 | Method | Endpoint | Description |

@@ -1,0 +1,175 @@
+[
+  {
+    "id": "membership",
+    "split": "dev",
+    "language": "python",
+    "files": [
+      {
+        "path": "src/filter.py",
+        "before": "def allowed(ids, blocked):\n    return ids",
+        "bug": "def allowed(ids, blocked):\n    deny = list(blocked)\n    return [x for x in ids if x not in deny]",
+        "fix": "def allowed(ids, blocked):\n    deny = set(blocked)\n    return [x for x in ids if x not in deny]",
+        "findings": [
+          {
+            "category": "PERFORMANCE",
+            "severity": "MEDIUM",
+            "evidence": "    deny = list(blocked)",
+            "reason": "List membership scans every blocked ID for each candidate.",
+            "terms": [
+              [
+                "list",
+                "membership"
+              ],
+              [
+                "linear",
+                "quadratic",
+                "o(n",
+                "set",
+                "scan"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "first-result",
+    "split": "dev",
+    "language": "python",
+    "files": [
+      {
+        "path": "src/scores.py",
+        "before": "def highest(scores):\n    return None",
+        "bug": "def highest(scores):\n    return sorted(scores)[-1] if scores else None",
+        "fix": "def highest(scores):\n    return max(scores, default=None)",
+        "findings": [
+          {
+            "category": "PERFORMANCE",
+            "severity": "MEDIUM",
+            "evidence": "    return sorted(scores)[-1] if scores else None",
+            "reason": "Sorting the whole collection is unnecessary for its maximum.",
+            "terms": [
+              [
+                "sort"
+              ],
+              [
+                "max",
+                "highest",
+                "unnecessary",
+                "log"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "batch-fetch",
+    "split": "dev",
+    "language": "javascript",
+    "files": [
+      {
+        "path": "src/cards.js",
+        "before": "async function cards(ids) {\n  return []\n}",
+        "bug": "async function cards(ids) {\n  const rows = []\n  for (const id of ids) rows.push(await store.fetch(id))\n  return rows\n}",
+        "fix": "async function cards(ids) {\n  return store.fetchBatch(ids)\n}",
+        "findings": [
+          {
+            "category": "PERFORMANCE",
+            "severity": "HIGH",
+            "evidence": "  for (const id of ids) rows.push(await store.fetch(id))",
+            "reason": "Each independent card lookup waits for the previous one.",
+            "terms": [
+              [
+                "await",
+                "fetch",
+                "query",
+                "request"
+              ],
+              [
+                "serial",
+                "sequent",
+                "loop",
+                "n+1",
+                "batch"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "count-rows",
+    "split": "test",
+    "language": "python",
+    "files": [
+      {
+        "path": "src/invoices.py",
+        "before": "def count_invoices(query):\n    return 0",
+        "bug": "def count_invoices(query):\n    return len(query.all())",
+        "fix": "def count_invoices(query):\n    return query.count()",
+        "findings": [
+          {
+            "category": "PERFORMANCE",
+            "severity": "HIGH",
+            "evidence": "    return len(query.all())",
+            "reason": "Counting materialized ORM rows loads the full result into memory.",
+            "terms": [
+              [
+                "all",
+                "entire",
+                "every"
+              ],
+              [
+                "memory",
+                "count",
+                "load",
+                "fetch",
+                "materializ"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "repeat-copy",
+    "split": "test",
+    "language": "javascript",
+    "files": [
+      {
+        "path": "src/collect.js",
+        "before": "export function collect(items) {\n  return []\n}",
+        "bug": "export function collect(items) {\n  return items.reduce((rows, item) => [...rows, item.id], [])\n}",
+        "fix": "export function collect(items) {\n  return items.map(item => item.id)\n}",
+        "findings": [
+          {
+            "category": "PERFORMANCE",
+            "severity": "MEDIUM",
+            "evidence": "  return items.reduce((rows, item) => [...rows, item.id], [])",
+            "reason": "Copying a growing accumulator on each iteration makes work quadratic.",
+            "terms": [
+              [
+                "spread",
+                "copy",
+                "copies",
+                "reduce"
+              ],
+              [
+                "quadratic",
+                "each",
+                "every",
+                "o(n",
+                "iteration"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

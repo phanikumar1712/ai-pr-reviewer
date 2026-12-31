@@ -1,0 +1,173 @@
+[
+  {
+    "id": "domain-view",
+    "split": "dev",
+    "language": "python",
+    "files": [
+      {
+        "path": "domain/pricing.py",
+        "before": "def price(amount):\n    return amount",
+        "bug": "from ui.widgets import PriceLabel\n\ndef price(amount):\n    return PriceLabel(amount)",
+        "fix": "def price(amount):\n    return round(amount, 2)",
+        "findings": [
+          {
+            "category": "ARCHITECTURE",
+            "severity": "MEDIUM",
+            "evidence": "from ui.widgets import PriceLabel",
+            "reason": "The pricing domain now constructs UI widgets.",
+            "terms": [
+              [
+                "ui",
+                "presentation",
+                "widget",
+                "view"
+              ],
+              [
+                "coupl",
+                "depend",
+                "domain",
+                "layer",
+                "separation"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "store-global",
+    "split": "dev",
+    "language": "javascript",
+    "files": [
+      {
+        "path": "src/worker.js",
+        "before": "export function enqueue(job) { return job }",
+        "bug": "export function enqueue(job) { globalThis.queue.push(job) }",
+        "fix": "export function enqueue(job, queue) { queue.push(job) }",
+        "findings": [
+          {
+            "category": "ARCHITECTURE",
+            "severity": "MEDIUM",
+            "evidence": "export function enqueue(job) { globalThis.queue.push(job) }",
+            "reason": "The worker relies on a hidden mutable global queue.",
+            "terms": [
+              [
+                "global"
+              ],
+              [
+                "depend",
+                "coupl",
+                "mutable",
+                "shared",
+                "state",
+                "test"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "service-http",
+    "split": "dev",
+    "language": "python",
+    "files": [
+      {
+        "path": "services/tax.py",
+        "before": "def tax(amount):\n    return amount * RATE",
+        "bug": "from web.request import current_request\n\ndef tax(amount):\n    return amount * current_request.region.rate",
+        "fix": "def tax(amount, region):\n    return amount * region.rate",
+        "findings": [
+          {
+            "category": "ARCHITECTURE",
+            "severity": "MEDIUM",
+            "evidence": "from web.request import current_request",
+            "reason": "Tax calculation depends directly on the current HTTP request.",
+            "terms": [
+              [
+                "request",
+                "http",
+                "web"
+              ],
+              [
+                "depend",
+                "coupl",
+                "layer",
+                "context"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "domain-database",
+    "split": "test",
+    "language": "javascript",
+    "files": [
+      {
+        "path": "domain/customers.js",
+        "before": "export function findCustomer(id) { return null }",
+        "bug": "import { db } from '../infrastructure/database.js'\nexport function findCustomer(id) { return db.customers.find(id) }",
+        "fix": "export function findCustomer(id, repository) { return repository.find(id) }",
+        "findings": [
+          {
+            "category": "ARCHITECTURE",
+            "severity": "MEDIUM",
+            "evidence": "import { db } from '../infrastructure/database.js'",
+            "reason": "The domain layer imports a concrete database implementation.",
+            "terms": [
+              [
+                "database",
+                "infrastructure",
+                "persistence"
+              ],
+              [
+                "coupl",
+                "depend",
+                "layer",
+                "domain"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "module-cycle",
+    "split": "test",
+    "language": "javascript",
+    "files": [
+      {
+        "path": "src/library.js",
+        "before": "export const title = 'Library'",
+        "bug": "import { render } from './page.js'\nexport const title = 'Library'\nexport const show = () => render(title)\n// page.js imports title from library.js",
+        "fix": "export const title = 'Library'\nexport const show = render => render(title)",
+        "findings": [
+          {
+            "category": "ARCHITECTURE",
+            "severity": "HIGH",
+            "evidence": "import { render } from './page.js'",
+            "reason": "The library imports a module which already imports the library.",
+            "terms": [
+              [
+                "circular",
+                "cyclic",
+                "cycle"
+              ],
+              [
+                "import",
+                "depend",
+                "module"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]
